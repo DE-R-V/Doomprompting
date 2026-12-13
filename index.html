@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Scenario chooser (shown when the URL has no ?s=) -->
+<div id="chooser" class="chooser" hidden>
+  <h1><span class="doom">Doomprompting</span> prototype</h1>
+  <p>Choose a scenario.</p>
+  <a class="choice" href="#align" data-s="align"><b>Align the buttons</b><span>HTML/CSS layout. The scenario for user tests.</span></a>
+  <a class="choice" href="#export" data-s="export"><b>Export CSV</b><span>Filtered table export. The scenario for the process sequence.</span></a>
+</div>
+
+<div id="app" class="app" hidden>
+  <!-- Left: generic chatbot sidebar -->
+  <aside class="nav">
+    <div class="brand">Assistant</div>
+    <button class="newchat" type="button">+ New chat</button>
+    <div class="navlabel">Today</div>
+    <ul class="chats">
+      <li class="on" id="chatTitle">…</li>
+      <li>Debounce a search input</li>
+      <li>Regex for postcodes</li>
+    </ul>
+    <div class="navlabel">Previous 7 days</div>
+    <ul class="chats">
+      <li>Docker compose healthcheck</li>
+      <li>useMemo vs useCallback</li>
+      <li>Rename git branch</li>
+    </ul>
+  </aside>
+
+  <!-- Centre: chat -->
+  <main class="chatcol">
+    <header class="chathead">
+      <span id="chatHead">…</span>
+      <button id="taskBtn" class="ghost" type="button" aria-haspopup="dialog">Your task</button>
+    </header>
+    <div id="scroll" class="scroll"><div id="msgs" class="msgs"></div></div>
+
+    <div class="composerwrap">
+      <div class="composer">
+        <div id="bubble" class="bubble" role="status" hidden>
+          <button class="bx" id="bubbleX" type="button" aria-label="Dismiss">×</button>
+          <b id="bubbleFact"></b>
+          <span>Review how the request was understood?</span>
+          <button class="bopen" id="bubbleOpen" type="button">Open</button>
+        </div>
+        <div class="right">
+          <div id="choices" class="choices" hidden></div>
+          <div id="lockNote" class="locknote" hidden>Close the panel to keep writing. Your draft is kept.</div>
+          <div class="field">
+            <div id="attach" class="attach" hidden>screenshot.png</div>
+            <textarea id="input" rows="1" readonly placeholder="Message Assistant"></textarea>
+            <button id="send" class="send" type="button" aria-label="Send" disabled>↑</button>
+          </div>
+        </div>
+        <button id="ind" class="ind" type="button" aria-controls="panel">
+          <span class="liquid"><span id="fill" class="fill"></span></span>
+          <span class="wcol"><span class="lrl">Loop risk</span><span class="openlbl" id="openLbl">Open →</span><span id="word" class="word"></span></span>
+          <span id="badge" class="badge" hidden>!</span>
+        </button>
+      </div>
+      <div class="disclaimer">Assistant can make mistakes. Check important code.</div>
+    </div>
+  </main>
+
+  <!-- Right: the panel (D24, D26) -->
+  <aside id="panel" class="panel" hidden aria-label="How your request was understood"></aside>
+</div>
+
+<!-- Task card for the tester -->
+<div id="task" class="modalbg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Your task">
+    <div class="tlabel">Your task</div>
+    <div id="taskText"></div>
+    <p class="thow" id="taskHow"></p>
+    <button id="taskGo" class="primary" type="button">Start</button>
+  </div>
+</div>
+
+<!-- Image viewer: previews open like real images -->
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Image viewer">
+  <div class="lbbar"><span id="lbName"></span><button id="lbX" class="lbx" type="button" aria-label="Close">×</button></div>
+  <div id="lbImg" class="lbimg"></div>
+</div>
+
+<!-- Facilitator overlay: F2 or ?debug=1 -->
+<div id="debug" class="debug" hidden></div>
+
+<script src="app.js"></script>
+<script src="scenarios/export.js"></script>
+<script src="scenarios/align.js"></script>
+<script>App.boot();</script>
+</body>
+</html>

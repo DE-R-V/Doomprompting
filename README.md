@@ -1,0 +1,73 @@
+# Doomprompting prototype
+
+**Doomprompting**: when a conversation with a coding assistant keeps going in circles. The assistant tries one fix after another, the developer reports the same problem again, and both lose track of what was actually asked.
+
+This prototype tests one idea. A small **Loop risk** indicator sits next to the message box and watches the conversation, not the person. When the conversation starts to loop, it suggests opening a side panel. There the developer can check how the request was understood and start again from a corrected task.
+
+The chat is **scripted**: the assistant's replies are written in advance. The indicator, the bubble and the panel are real. The goal is to learn how people experience the idea, not to simulate an assistant.
+
+## How to open it
+
+- **`prototype.html`** is a single file with the CSS and JS inside. Open it with a double click. This is the file used in tests.
+- **`index.html`** uses the separate files and is the one to work on. After every change, rebuild the single file:
+
+```bash
+python3 bundle.py
+```
+
+Pick a scenario on the first screen, or open `prototype.html#align` or `prototype.html#export` directly.
+
+## Scenarios
+
+| File | Scenario | Used for |
+| --- | --- | --- |
+| `scenarios/align.js` | Align the "Add to cart" buttons of product cards (HTML/CSS) | Tests with people |
+| `scenarios/export.js` | Export the filtered rows of a table to CSV | Process sequence in the case study |
+
+Both are invented and generic: no real company data, no text from real conversations.
+
+Each script is a list of turns:
+- `{ opts: [{ u, sig }, …], attach?, facts? }` is a user turn with three replies to choose from. All three ask for the same thing, because the assistant's next reply is the same;
+- `{ q, d, diffs, preview?, result? }` is an assistant reply on two levels. `q` is the short explanation, always visible. `d` (detailed explanation) and `diffs` (code changes) open with "Details and changes";
+- `intro` is the opening exchange, already sent and answered. It sets the context and is not scored;
+- `extraLoop` is added once, the first time Reset or Pause is used: the conversation does not get better on its own;
+- `endless` repeats forever after the script ends if the panel is never used: there is no solution without starting again;
+- every alternative in the panel has its own `branch`, the conversation after starting again. "Write your own" uses `ownBranch`; the prototype does not read the free text.
+
+## Scoring
+
+Signals are `'repeat'` (same problem reported again), `'emotion'` (capitals) and `'positive'`.
+
+- The first repeat counts 0, then +10, +15, +20…
+- An emotional message counts +25.
+- From the second positive message in a row, −10.
+- Starting again sets the score to min(score, 15).
+
+Bands: 0 **None yet**, 1–29 **Low**, 30–49 **Medium**, 50 and above **High**. The bubble appears when the score reaches High.
+
+These values are examples, to be tuned with real data.
+
+## For whoever runs a test
+
+- **F2** opens an overlay with the score, the event log and links to start over.
+- **"Your task"** reopens the task window.
+- The "Pick a reply" box, the task window and F2 are test scaffolding, not part of the design.
+
+## Presentation mode
+
+Opens the chat at a given state, instantly and without the test scaffolding. Useful for screenshots and demos.
+
+```
+prototype.html?s=align&present&do=0,0,0,0,0,0,panel
+```
+
+- `s`: the scenario (`align` or `export`).
+- `present`: hides the test scaffolding.
+- `do`: steps, run in order, separated by commas:
+  - `0` `1` `2` pick that reply and send it;
+  - `d0` `d1` `d2` put that reply in the message box without sending it;
+  - `panel`, `close`, `x` (dismiss the bubble), `t0` `t1` `t2` (panel tab), `go` (start again), `reset`, `pause`, `about`;
+  - `more` (open the last details), `img` (open the last preview large), `task`, `up` (scroll to the top).
+- `own=…`: fills "Write your own".
+
+Without `present`, `do` still works and the test scaffolding stays visible.

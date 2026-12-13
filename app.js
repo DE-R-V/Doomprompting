@@ -150,7 +150,9 @@ const App = (() => {
     $('lightbox').onclick = () => { $('lightbox').hidden = true; };
     $('debug').addEventListener('click', e => {
       const a = e.target.closest('a[data-go]'); if (!a) return;
-      e.preventDefault(); S.run++;
+      e.preventDefault();
+      if (a.dataset.go === 'copy') { navigator.clipboard.writeText(`${sc.id} | score ${S.score}\n` + S.log.join('\n')).then(() => { a.textContent = 'copied'; }, () => { a.textContent = 'copy failed'; }); return; }
+      S.run++;
       if (a.dataset.go === 'menu') { $('app').hidden = true; $('chooser').hidden = false; } else start(a.dataset.go);
     });
   }
@@ -171,7 +173,7 @@ const App = (() => {
     $('taskHow').hidden = again;
     $('task').hidden = false; $('taskGo').focus();
   }
-  function closeTask() { S.started = true; $('task').hidden = true; $('input').focus(); }
+  function closeTask() { if (!S.t0) { S.t0 = Date.now(); log('task closed, test starts'); } S.started = true; $('task').hidden = true; $('input').focus(); }
   function fit() { const t = $('input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
   function scrollDown() { const s = $('scroll'); s.scrollTop = s.scrollHeight; }
 
@@ -403,12 +405,13 @@ const App = (() => {
     });
   }
 
-  function log(m) { S.log.push(m); }
+  /* each event gets the time since the task window was first closed (m:ss), for the test notes */
+  function log(m) { const t = S.t0 ? Math.round((Date.now() - S.t0) / 1000) : 0; S.log.push(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} ${m}`); }
   function renderDebug() {
     if ($('debug').hidden || !S) return;
     $('debug').innerHTML = `<div><b>score ${S.score}</b> | ${S.tracking ? BAND(S.score) : 'off'} | repeats ${S.repeats}</div>
-      <div><a href="#" data-go="${sc.id}">restart scenario</a><a href="#" data-go="menu">scenarios</a></div>
-      <div style="opacity:.7">${S.log.slice(-12).join('<br>')}</div>`;
+      <div><a href="#" data-go="${sc.id}">restart scenario</a><a href="#" data-go="menu">scenarios</a><a href="#" data-go="copy">copy log</a></div>
+      <div style="opacity:.7">${S.log.map(esc).join('<br>')}</div>`;
   }
 
   return { boot, start };

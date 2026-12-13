@@ -49,7 +49,7 @@ These values are examples, to be tuned with real data.
 
 ## For whoever runs a test
 
-- **F2** opens an overlay with the score, the event log and links to start over.
+- **F2** opens an overlay with the score, the event log (with the time since the task window was closed) and links to start over. **copy log** copies the whole log, to paste into the test notes.
 - **"Your task"** reopens the task window.
 - The "Pick a reply" box, the task window and F2 are test scaffolding, not part of the design.
 

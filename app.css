@@ -231,3 +231,7 @@ button, .choice, .attach { transition:background-color .12s, color .12s, border-
 
 /* presentation mode (?present): the test scaffolding is hidden, the design stays */
 body.present #choices, body.present #debug, body.present #taskBtn { display:none !important; }
+
+/* small screens: the prototype is made for a computer */
+.narrow { display:none; }
+@media (max-width: 899px) { .narrow { display:block; position:fixed; inset:0 0 auto 0; z-index:60; background:var(--surf); color:var(--ink); border-bottom:1px solid var(--line); font-weight:700; padding:12px 16px; text-align:center; } }

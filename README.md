@@ -47,7 +47,7 @@ Signals are `'repeat'` (same problem reported again), `'emotion'` (capitals) and
 - From the second positive message in a row, −10.
 - Starting again sets the score to min(score, 15).
 
-Bands: 0 **None yet**, 1–29 **Low**, 30–49 **Medium**, 50 and above **High**. The bubble appears when the score reaches High.
+Bands: 0 **None**, 1–29 **Low**, 30–49 **Medium**, 50 and above **High**. The bubble appears when the score reaches High.
 
 These values are examples, to be tuned with real data.
 

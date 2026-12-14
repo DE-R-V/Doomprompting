@@ -162,7 +162,7 @@ code { background:var(--surf2); padding:1px 5px; border-radius:3px; }
 
 /* task card */
 .modalbg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:20; }
-.modal { width:min(580px,94vw); background:var(--surf); border:1px solid var(--line); border-radius:var(--r); padding:24px 26px; display:flex; flex-direction:column; gap:12px; }
+.modal { width:min(620px,94vw); background:var(--surf); border:1px solid var(--line); border-radius:var(--r); padding:24px 26px; display:flex; flex-direction:column; gap:12px; }
 .tlabel { font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--blue); }
 .modal p { margin:0 0 8px; } .thow { color:var(--muted); font-size:14px; }
 
@@ -244,36 +244,47 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
 .narrow { display:none; }
 @media (max-width: 899px) { .narrow { display:block; position:fixed; inset:0 0 auto 0; z-index:60; background:var(--surf); color:var(--ink); border-bottom:1px solid var(--line); font-weight:700; padding:12px 16px; text-align:center; } }
 
+/* language selector (chooser and task window: test scaffolding, not part of the design) */
+.thead { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.langsel { display:inline-flex; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+.langsel button { font:inherit; font-size:13px; background:transparent; color:var(--muted); border:0; padding:5px 12px; cursor:pointer; }
+.langsel button + button { border-left:1px solid var(--line); }
+.langsel button[aria-pressed=true] { background:var(--surf2); color:var(--ink); font-weight:700; }
+.langsel button:hover { color:var(--ink); }
+.langsel button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+.chooser .langsel { margin-bottom:28px; }
+
 </style>
 </head>
 <body>
 
-<div class="narrow" role="note">This prototype is made for a computer screen. Please open it on a laptop or desktop.</div>
+<div class="narrow" role="note" data-t="narrow">This prototype is made for a computer screen. Please open it on a laptop or desktop.</div>
 
 <!-- Scenario chooser (shown when the URL has no ?s=) -->
 <div id="chooser" class="chooser" hidden>
-  <h1><span class="doom">Doomprompting</span> prototype</h1>
-  <p>Choose a scenario.</p>
-  <a class="choice" href="#align" data-s="align"><b>Align the buttons</b><span>HTML/CSS layout. The scenario for user tests.</span></a>
-  <a class="choice" href="#export" data-s="export"><b>Export CSV</b><span>Filtered table export. The scenario for the process sequence.</span></a>
+  <div class="langsel" role="group" data-t-aria="language" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="it">Italiano</button></div>
+  <h1 data-t-html="chooserH"><span class="doom">Doomprompting</span> prototype</h1>
+  <p data-t="chooserP">Choose a scenario.</p>
+  <a class="choice" href="#align" data-s="align"><b data-t="alignB">Align the buttons</b><span data-t="alignS">HTML/CSS layout. The scenario for user tests.</span></a>
+  <a class="choice" href="#export" data-s="export"><b data-t="exportB">Export CSV</b><span data-t="exportS">Filtered table export. The scenario for the process sequence.</span></a>
 </div>
 
 <div id="app" class="app" hidden>
   <!-- Left: generic chatbot sidebar -->
   <aside class="nav">
-    <div class="brand">Assistant</div>
-    <button class="newchat" type="button">+ New chat</button>
-    <div class="navlabel">Today</div>
+    <div class="brand" data-t="brand">Assistant</div>
+    <button class="newchat" type="button" data-t="newChat">+ New chat</button>
+    <div class="navlabel" data-t="today">Today</div>
     <ul class="chats">
       <li class="on" id="chatTitle">…</li>
-      <li>Debounce a search input</li>
-      <li>Regex for postcodes</li>
+      <li data-chat="0">Debounce a search input</li>
+      <li data-chat="1">Regex for postcodes</li>
     </ul>
-    <div class="navlabel">Previous 7 days</div>
+    <div class="navlabel" data-t="week">Previous 7 days</div>
     <ul class="chats">
-      <li>Docker compose healthcheck</li>
-      <li>useMemo vs useCallback</li>
-      <li>Rename git branch</li>
+      <li data-chat="2">Docker compose healthcheck</li>
+      <li data-chat="3">useMemo vs useCallback</li>
+      <li data-chat="4">Rename git branch</li>
     </ul>
   </aside>
 
@@ -281,45 +292,45 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
   <main class="chatcol">
     <header class="chathead">
       <span id="chatHead">…</span>
-      <button id="taskBtn" class="ghost" type="button" aria-haspopup="dialog">Your task</button>
+      <button id="taskBtn" class="ghost" type="button" aria-haspopup="dialog" data-t="taskBtn">Your task</button>
     </header>
     <div id="scroll" class="scroll"><div id="msgs" class="msgs"></div></div>
 
     <div class="composerwrap">
       <div class="composer">
         <div id="bubble" class="bubble" role="status" hidden>
-          <button class="bx" id="bubbleX" type="button" aria-label="Dismiss">×</button>
+          <button class="bx" id="bubbleX" type="button" aria-label="Dismiss" data-t-aria="dismiss">×</button>
           <b id="bubbleFact"></b>
-          <span>Review how the request was understood?</span>
-          <button class="bopen" id="bubbleOpen" type="button">Open</button>
+          <span data-t="bubbleAsk">Review how the request was understood?</span>
+          <button class="bopen" id="bubbleOpen" type="button" data-t="open">Open</button>
         </div>
         <div class="right">
           <div id="choices" class="choices" hidden></div>
-          <div id="lockNote" class="locknote" hidden>Close the panel to keep writing. Your draft is kept.</div>
+          <div id="lockNote" class="locknote" hidden data-t="lockNote">Close the panel to keep writing. Your draft is kept.</div>
           <div class="field">
             <div id="attach" class="attach" hidden>screenshot.png</div>
             <textarea id="input" rows="1" readonly placeholder="Message Assistant"></textarea>
-            <button id="send" class="send" type="button" aria-label="Send" disabled>↑</button>
+            <button id="send" class="send" type="button" aria-label="Send" data-t-aria="send" disabled>↑</button>
           </div>
         </div>
         <button id="ind" class="ind" type="button" aria-controls="panel">
           <span class="liquid"><span id="fill" class="fill"></span></span>
-          <span class="wcol"><span class="lrl">Loop risk</span><span class="openlbl" id="openLbl">Open →</span><span id="word" class="word"></span></span>
+          <span class="wcol"><span class="lrl" data-t="loopRisk">Loop risk</span><span class="openlbl" id="openLbl">Open →</span><span id="word" class="word"></span></span>
           <span id="badge" class="badge" hidden>!</span>
         </button>
       </div>
-      <div class="disclaimer">Assistant can make mistakes. Check important code.</div>
+      <div class="disclaimer" data-t="disclaimer">Assistant can make mistakes. Check important code.</div>
     </div>
   </main>
 
   <!-- Right: the panel (D24, D26) -->
-  <aside id="panel" class="panel" hidden aria-label="How your request was understood"></aside>
+  <aside id="panel" class="panel" hidden aria-label="How your request was understood" data-t-aria="panelAria"></aside>
 </div>
 
 <!-- Task card for the tester -->
 <div id="task" class="modalbg" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Your task">
-    <div class="tlabel">Your task</div>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Your task" data-t-aria="taskBtn">
+    <div class="thead"><div class="tlabel" data-t="taskBtn">Your task</div><div class="langsel" id="taskLang" role="group" data-t-aria="language" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="it">Italiano</button></div></div>
     <div id="taskText"></div>
     <p class="thow" id="taskHow"></p>
     <button id="taskGo" class="primary" type="button">Start</button>
@@ -327,14 +338,112 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
 </div>
 
 <!-- Image viewer: previews open like real images -->
-<div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Image viewer">
-  <div class="lbbar"><span id="lbName"></span><button id="lbX" class="lbx" type="button" aria-label="Close">×</button></div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Image viewer" data-t-aria="imageViewer">
+  <div class="lbbar"><span id="lbName"></span><button id="lbX" class="lbx" type="button" aria-label="Close" data-t-aria="close">×</button></div>
   <div id="lbImg" class="lbimg"></div>
 </div>
 
 <!-- Facilitator overlay: F2 or ?debug=1 -->
 <div id="debug" class="debug" hidden></div>
 
+<script>
+/* Interface texts in English and Italian. Scenario texts live in scenarios/*.js (English) and scenarios/*.it.js (Italian).
+   Static HTML uses data-t (text), data-t-html (markup), data-t-ph (placeholder), data-t-aria (aria-label). */
+
+window.I18N = {
+  en: {
+    /* static */
+    narrow: 'This prototype is made for a computer screen. Please open it on a laptop or desktop.',
+    chooserH: '<span class="doom">Doomprompting</span> prototype', chooserP: 'Choose a scenario.',
+    alignB: 'Align the buttons', alignS: 'HTML/CSS layout. The scenario for user tests.',
+    exportB: 'Export CSV', exportS: 'Filtered table export. The scenario for the process sequence.',
+    brand: 'Assistant', newChat: '+ New chat', today: 'Today', week: 'Previous 7 days',
+    chats: ['Debounce a search input', 'Regex for postcodes', 'Docker compose healthcheck', 'useMemo vs useCallback', 'Rename git branch'],
+    taskBtn: 'Your task', dismiss: 'Dismiss', bubbleAsk: 'Review how the request was understood?', open: 'Open',
+    lockNote: 'Close the panel to keep writing. Your draft is kept.',
+    send: 'Send', loopRisk: 'Loop risk', disclaimer: 'Assistant can make mistakes. Check important code.',
+    panelAria: 'How your request was understood', imageViewer: 'Image viewer', close: 'Close', language: 'Language',
+    /* dynamic */
+    words: { empty: 'None yet', blue: 'Low', amber: 'Medium', red: 'High', off: 'Paused' },
+    openLbl: 'Open →', closeLbl: '← Close',
+    indAria: (w, open) => `Loop risk: ${w}. ${open ? 'Close' : 'Open'} panel`,
+    phMessage: 'Message Assistant', phPick: 'Pick a reply above', phEnd: 'End of the scripted conversation.',
+    pickLabel: 'Pick a reply, then press Enter to send it',
+    start: 'Start', backToChat: 'Back to the chat',
+    how: 'The messages are already written: read each one and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
+    working: 'Working…', detailsChanges: 'Details and changes', details: 'Details', changes: 'Changes',
+    preview: 'Preview', productCards: 'product cards', clickToOpen: 'Click to open',
+    products: [
+      ['Linen shirt', 'Light linen shirt.'],
+      ['Cotton tee', 'Organic cotton tee with a relaxed fit, reinforced seams and a soft brushed finish.'],
+      ['Wool overshirt', 'Wool overshirt with two chest pockets, a horn-button placket and a brushed inner lining that keeps you warm on colder autumn days. Machine washable at 30°, dry flat.']
+    ],
+    addToCart: 'Add to cart', cardWidth: 150,
+    capitals: n => `${n} message${n > 1 ? 's' : ''} in capitals`,
+    somethingOff: 'Something looks off',
+    understoodH: 'Your request as understood', closePanel: 'Close panel',
+    goingH: 'How it\'s going', paused: 'The indicator is paused for this chat.', nothing: 'Nothing to report.',
+    reset: 'Reset indicator', nothingToReset: 'Nothing to reset', pause: 'Pause the indicator', resume: 'Resume the indicator',
+    notWantedH: 'Not what you wanted?', writeOwn: 'Write your own', ownPh: 'Describe what you need, as precisely as you can…',
+    goOwn: 'Start again with my description', goAlt: 'Start again with this',
+    keepsCode: 'Starting again keeps your current code. You can say otherwise in the chat.',
+    aboutH: 'About this panel',
+    about: 'The indicator next to the message box watches the <b>conversation</b>: results reported again, changes to the same code, messages in capitals. Here you can check how your request was understood and correct it. Closing this panel changes nothing.',
+    restartedHere: 'Restarted here', confirmedTask: 'Confirmed task', startingFrom: 'Starting from: current code',
+    restartedNote: 'Restarted with a confirmed task',
+  },
+
+  it: {
+    narrow: 'Questo prototipo è pensato per lo schermo di un computer. Aprilo da un portatile o da un desktop.',
+    chooserH: 'Prototipo <span class="doom">Doomprompting</span>', chooserP: 'Scegli uno scenario.',
+    alignB: 'Allinea i pulsanti', alignS: 'Layout HTML/CSS. Lo scenario per i test con le persone.',
+    exportB: 'Export CSV', exportS: 'Export di una tabella filtrata. Lo scenario per la sequenza del processo.',
+    brand: 'Assistente', newChat: '+ Nuova chat', today: 'Oggi', week: 'Ultimi 7 giorni',
+    chats: ['Debounce di un campo di ricerca', 'Regex per i CAP', 'Healthcheck in Docker Compose', 'useMemo o useCallback', 'Rinominare un branch git'],
+    taskBtn: 'Il tuo compito', dismiss: 'Chiudi', bubbleAsk: 'Vuoi rivedere come è stata capita la richiesta?', open: 'Apri',
+    lockNote: 'Chiudi il pannello per continuare a scrivere. La bozza resta.',
+    send: 'Invia', loopRisk: 'Rischio loop', disclaimer: 'L\'assistente può sbagliare. Controlla il codice importante.',
+    panelAria: 'Come è stata capita la tua richiesta', imageViewer: 'Visualizzatore di immagini', close: 'Chiudi', language: 'Lingua',
+    words: { empty: 'Nessuno', blue: 'Basso', amber: 'Medio', red: 'Alto', off: 'In pausa' },
+    openLbl: 'Apri →', closeLbl: '← Chiudi',
+    indAria: (w, open) => `Rischio loop: ${w}. ${open ? 'Chiudi' : 'Apri'} il pannello`,
+    phMessage: 'Scrivi all\'assistente', phPick: 'Scegli una risposta qui sopra', phEnd: 'Fine della conversazione preparata.',
+    pickLabel: 'Scegli una risposta, poi premi Invio per mandarla',
+    start: 'Inizia', backToChat: 'Torna alla chat',
+    how: 'I messaggi sono già scritti: leggili uno alla volta e premi <b>Invio</b> per mandarli. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    working: 'Ci sto lavorando…', detailsChanges: 'Dettagli e modifiche', details: 'Dettagli', changes: 'Modifiche',
+    preview: 'Anteprima', productCards: 'schede prodotto', clickToOpen: 'Clicca per aprire',
+    products: [
+      ['Camicia di lino', 'Camicia leggera di lino.'],
+      ['T-shirt di cotone', 'T-shirt in cotone biologico, vestibilità comoda, cuciture rinforzate e finitura morbida.'],
+      ['Sovracamicia di lana', 'Sovracamicia di lana con due taschini, abbottonatura in corno e fodera interna felpata che tiene caldo nelle giornate d\'autunno più fredde. Lavabile a 30°, asciugare in piano.']
+    ],
+    addToCart: 'Aggiungi al carrello', cardWidth: 170,
+    capitals: n => `${n} ${n > 1 ? 'messaggi' : 'messaggio'} in maiuscolo`,
+    somethingOff: 'Qualcosa non torna',
+    understoodH: 'La tua richiesta, come è stata capita', closePanel: 'Chiudi il pannello',
+    goingH: 'Come sta andando', paused: 'L\'indicatore è in pausa per questa chat.', nothing: 'Niente da segnalare.',
+    reset: 'Azzera l\'indicatore', nothingToReset: 'Niente da azzerare', pause: 'Metti in pausa l\'indicatore', resume: 'Riattiva l\'indicatore',
+    notWantedH: 'Non è quello che volevi?', writeOwn: 'Scrivi la tua', ownPh: 'Descrivi cosa ti serve, nel modo più preciso possibile…',
+    goOwn: 'Riparti dalla mia descrizione', goAlt: 'Riparti da questa',
+    keepsCode: 'Ripartendo, il codice attuale resta com\'è. Se vuoi altro, scrivilo in chat.',
+    aboutH: 'Informazioni su questo pannello',
+    about: 'L\'indicatore accanto al campo di testo osserva la <b>conversazione</b>: risultati segnalati di nuovo, modifiche allo stesso codice, messaggi in maiuscolo. Qui puoi controllare come è stata capita la tua richiesta e correggerla. Chiudere questo pannello non cambia nulla.',
+    restartedHere: 'Ripartito da qui', confirmedTask: 'Compito confermato', startingFrom: 'Si parte da: il codice attuale',
+    restartedNote: 'Ripartito con un compito confermato',
+  },
+};
+
+/* language: ?lang=it in the URL, otherwise the last choice, otherwise English */
+window.LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const l = q || saved || 'en';
+  return I18N[l] ? l : 'en';
+})();
+window.t = k => I18N[LANG][k];
+
+</script>
 <script>
 /* Doomprompting prototype – scripted chat engine.
    The chat is scripted (agent replies are pre-written); the indicator, bubble and panel are real.
@@ -352,12 +461,8 @@ window.H = {
   },
   result(text) { return `<div class="result">⬇ ${text}</div>`; },
   /* product-card grid preview for the "align" scenario */
-  preview(v, label='Preview') {
-    const P = [
-      ['Linen shirt', 'Light linen shirt.'],
-      ['Cotton tee', 'Organic cotton tee with a relaxed fit, reinforced seams and a soft brushed finish.'],
-      ['Wool overshirt', 'Wool overshirt with two chest pockets, a horn-button placket and a brushed inner lining that keeps you warm on colder autumn days. Machine washable at 30°, dry flat.']
-    ];
+  preview(v, label) {
+    const P = t('products');
     const V = {
       v0:    { grid:'stretch', card:'', p:'', btn:'' },
       v1:    { grid:'stretch', card:'', p:'', btn:'display:block;margin:0 auto;' },
@@ -370,15 +475,15 @@ window.H = {
       top:   { grid:'stretch', card:'display:flex;flex-direction:column;', p:'order:2;', btn:'order:1;align-self:flex-start;margin-top:6px;' },
       clamp: { grid:'stretch', card:'', p:'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;', btn:'' }
     }[v];
-    const cards = P.map(([t, d]) => `
+    const cards = P.map(([name, desc]) => `
       <div style="background:#fff;border:1px solid #DDD;border-radius:8px;padding:10px;font:11px/14px system-ui,sans-serif;color:#222;${V.card}">
         <div style="height:46px;border-radius:5px;background:#E4E4E4;margin-bottom:7px"></div>
-        <div style="font-weight:700;font-size:12px">${t}</div>
-        <p style="margin:4px 0 8px;${V.p}">${d}</p>
-        <button style="font:700 12px system-ui,sans-serif;background:#5B3CC4;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:default;white-space:nowrap;${V.btn}">Add to cart</button>
+        <div style="font-weight:700;font-size:12px">${name}</div>
+        <p style="margin:4px 0 8px;${V.p}">${desc}</p>
+        <button style="font:700 12px system-ui,sans-serif;background:#5B3CC4;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:default;white-space:nowrap;${V.btn}">${t('addToCart')}</button>
       </div>`).join('');
-    const name = label === 'Preview' ? `preview-${v}.png` : label;
-    return `<div class="preview" data-name="${name}" role="img" aria-label="${label}: product cards" title="Click to open"><div class="f">${label}</div><div class="stage"><div style="display:grid;grid-template-columns:repeat(3,150px);gap:10px;align-items:${V.grid}">${cards}</div></div></div>`;
+    const name = label || `preview-${v}.png`, lab = label || t('preview');
+    return `<div class="preview" data-name="${name}" role="img" aria-label="${lab}: ${t('productCards')}" title="${t('clickToOpen')}"><div class="f">${lab}</div><div class="stage"><div style="display:grid;grid-template-columns:repeat(3,${t('cardWidth')}px);gap:10px;align-items:${V.grid}">${cards}</div></div></div>`;
   }
 };
 
@@ -388,7 +493,6 @@ const App = (() => {
   let FAST = false, PRESENT = false;   /* presentation mode: jump to a state instantly, no test scaffolding */
   const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
   const BAND = s => s === 0 ? 'empty' : s < 30 ? 'blue' : s < 50 ? 'amber' : 'red';
-  const WORD = { empty:'None yet', blue:'Low', amber:'Medium', red:'High', off:'Paused' };  /* label: Loop risk */
   const FILL = s => s === 0 ? 0 : Math.min(94, 14 + s * 0.85);
 
   let sc, S;
@@ -405,6 +509,8 @@ const App = (() => {
     const id = p.get('s') || location.hash.slice(1);
     if (p.get('debug')) $('debug').hidden = false;
     document.querySelectorAll('.choice').forEach(a => a.onclick = e => { e.preventDefault(); start(a.dataset.s); });
+    document.querySelectorAll('.langsel button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+    applyStatic();
     if (!id || !SCENARIOS[id]) { $('chooser').hidden = false; return; }
     PRESENT = p.has('present');
     FAST = PRESENT || p.has('do');
@@ -447,8 +553,26 @@ const App = (() => {
     document.body.dataset.ready = '1';
   }
 
+  /* ----- language (selector in the chooser and in the task window) ----- */
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+    document.querySelectorAll('[data-t-html]').forEach(e => { e.innerHTML = t(e.dataset.tHtml); });
+    document.querySelectorAll('[data-t-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.tAria)));
+    document.querySelectorAll('[data-chat]').forEach(e => { e.textContent = t('chats')[+e.dataset.chat]; });
+    document.querySelectorAll('.langsel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  }
+  function setLang(l) {
+    if (!I18N[l] || l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
+    applyStatic();
+    if (sc && !$('app').hidden) { S.run++; start(sc.id); }   /* only offered before the test starts */
+  }
+
   function start(id) {
-    sc = SCENARIOS[id](H);
+    sc = (LANG !== 'en' && SCENARIOS[id + '_' + LANG] || SCENARIOS[id])(H);
     S = fresh();
     $('chooser').hidden = true; $('app').hidden = false;
     $('msgs').innerHTML = '';
@@ -456,7 +580,7 @@ const App = (() => {
     document.title = sc.title + ' – Assistant';
     $('chatTitle').textContent = sc.title; $('chatHead').textContent = sc.title;
     $('taskText').innerHTML = sc.task;
-    $('taskHow').innerHTML = sc.how || 'The messages are already written: read each one and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.';
+    $('taskHow').innerHTML = sc.how || t('how');
     if (!new URLSearchParams(location.search).has('present')) openTask(false);
     if (!wired) wire();
     render(); S.ready = advance();
@@ -507,8 +631,8 @@ const App = (() => {
   }
   /* the task opens as a window over the chat, so it never squeezes the conversation */
   function openTask(again) {
-    $('taskGo').textContent = again ? 'Back to the chat' : 'Start';
-    $('taskHow').hidden = again;
+    $('taskGo').textContent = again ? t('backToChat') : t('start');
+    $('taskHow').hidden = again; $('taskLang').hidden = again;
     $('task').hidden = false; $('taskGo').focus();
   }
   function closeTask() { if (!S.t0) { S.t0 = Date.now(); log('task closed, test starts'); } S.started = true; $('task').hidden = true; $('input').focus(); }
@@ -521,7 +645,7 @@ const App = (() => {
     if (it.preview) h += H.preview(it.preview);
     if (it.result) h += H.result(it.result);
     const diffs = (it.diffs || []).map(([f, st, l]) => H.diff(f, st, l)).join('');
-    if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? 'Details and changes' : 'Details'} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">Changes</div>${diffs}` : ''}</div>`;
+    if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? t('detailsChanges') : t('details')} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">${t('changes')}</div>${diffs}` : ''}</div>`;
     return h;
   }
 
@@ -543,7 +667,7 @@ const App = (() => {
 
   async function agentSay(item, run) {
     S.busy = true; render();
-    const box = addHTML('ma', '<div class="working">Working…</div>');
+    const box = addHTML('ma', `<div class="working">${t('working')}</div>`);
     await sleep(item.wait || 1100 + Math.random() * 500);
     if (run !== S.run) { box.remove(); return false; }
     box.innerHTML = '';
@@ -573,7 +697,7 @@ const App = (() => {
     S.pick = null;
     $('input').value = next && !next.opts ? next.u : '';
     fit();
-    $('input').placeholder = !next ? (PRESENT ? 'Message Assistant' : 'End of the scripted conversation.') : next.opts && !PRESENT ? 'Pick a reply above' : 'Message Assistant';
+    $('input').placeholder = !next ? (PRESENT ? t('phMessage') : t('phEnd')) : next.opts && !PRESENT ? t('phPick') : t('phMessage');
     $('attach').hidden = !(next && next.attach);
     render();
     scrollDown();   /* the reply box takes space: keep the last message in view */
@@ -627,7 +751,7 @@ const App = (() => {
     if (S.tracking && S.score === 0 && !S.note) return f;
     if (S.note) f.push(S.note);
     if (S.repeats >= 2) f.push(sc.repeatFact(S.repeats));
-    if (S.emotions) f.push(`${S.emotions} message${S.emotions > 1 ? 's' : ''} in capitals`);
+    if (S.emotions) f.push(t('capitals')(S.emotions));
     return f.concat(S.extraFacts);
   }
 
@@ -639,41 +763,41 @@ const App = (() => {
     const band = S.tracking ? BAND(S.score) : 'off';
     const f = facts();
     const altsOn = S.tracking && !S.restarted && S.score >= 30 && sc.alternatives;
-    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat('Write your own') : null;
+    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat(t('writeOwn')) : null;
     if (!altsOn) S.tab = 0;
     const onOwn = !altsOn || S.tab === tabs.length - 1;
-    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>Loop risk: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${WORD[band]}</span></span>`;
+    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>${t('loopRisk')}: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${t('words')[band]}</span></span>`;
     $('panel').innerHTML = `
-      <section class="psec" aria-label="Your request as understood">
+      <section class="psec" aria-label="${t('understoodH')}">
       <div class="ph">
-        <div class="sec">Your request as understood</div>
-        <button class="px" id="pX" type="button" aria-label="Close panel">×</button>
+        <div class="sec">${t('understoodH')}</div>
+        <button class="px" id="pX" type="button" aria-label="${t('closePanel')}">×</button>
       </div>
       <div class="box">${S.understood}</div>
       </section>
-      <section class="psec" aria-label="How it's going">
-      <div class="sec">How it's going</div>
-      <div class="box">${!S.tracking ? '<span class="nothing">The indicator is paused for this chat.</span>'
-        : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : '<span class="nothing">Nothing to report.</span>'}</div>
+      <section class="psec" aria-label="${t('goingH')}">
+      <div class="sec">${t('goingH')}</div>
+      <div class="box">${!S.tracking ? `<span class="nothing">${t('paused')}</span>`
+        : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : `<span class="nothing">${t('nothing')}</span>`}</div>
       <div class="state">${chip}</div>
       <div class="btns">
-        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : 'disabled title="Nothing to reset"'}>Reset indicator</button>
-        <button class="btn stop" id="pStop" type="button">${S.tracking ? 'Pause the indicator' : 'Resume the indicator'}</button>
+        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button>
+        <button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button>
       </div>
       </section>
-      <section class="psec" aria-label="Not what you wanted?">
-      <div class="sec">Not what you wanted?</div>
+      <section class="psec" aria-label="${t('notWantedH')}">
+      <div class="sec">${t('notWantedH')}</div>
       ${tabs ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" data-i="${i}" aria-selected="${S.tab === i}" type="button">${t}</button>`).join('')}</div>` : ''}
       ${onOwn
-        ? `<textarea class="own" id="pOwn" placeholder="Describe what you need, as precisely as you can…">${esc(S.own)}</textarea>
-           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>Start again with my description</button>`
+        ? `<textarea class="own" id="pOwn" placeholder="${t('ownPh')}">${esc(S.own)}</textarea>
+           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button>`
         : `<div class="alt">${sc.alternatives[S.tab].html}</div>
-           <button class="primary" id="pGo" type="button">Start again with this</button>`}
-      <div class="muted">Starting again keeps your current code. You can say otherwise in the chat.</div>
+           <button class="primary" id="pGo" type="button">${t('goAlt')}</button>`}
+      <div class="muted">${t('keepsCode')}</div>
       </section>
-      <section class="psec aboutwrap" aria-label="About this panel">
-        <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>About this panel</span> ${CHEV}</button>
-        <div class="about" id="pAbout" ${S.about ? '' : 'hidden'}>The indicator next to the message box watches the <b>conversation</b>: results reported again, changes to the same code, messages in capitals. Here you can check how your request was understood and correct it. Closing this panel changes nothing.</div>
+      <section class="psec aboutwrap" aria-label="${t('aboutH')}">
+        <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>${t('aboutH')}</span> ${CHEV}</button>
+        <div class="about" id="pAbout" ${S.about ? '' : 'hidden'}>${t('about')}</div>
       </section>`;
     $('pX').onclick = closePanel;
     $('pInfo').onclick = () => { S.about = !S.about; renderPanel(); };
@@ -693,12 +817,12 @@ const App = (() => {
     S.run++;                                   // stops any reply in progress
     document.querySelectorAll('.ma .working').forEach(t => t.parentElement.remove());
     S.panel = false;
-    addHTML('divider', 'Restarted here');
-    addHTML('sys', `<h4>Confirmed task</h4>${esc(text)}<div class="from">Starting from: current code</div>`);
+    addHTML('divider', t('restartedHere'));
+    addHTML('sys', `<h4>${t('confirmedTask')}</h4>${esc(text)}<div class="from">${t('startingFrom')}</div>`);
     S.score = Math.min(S.score, 15);
-    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:'Restarted with a confirmed task',
+    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
       badge:false, bubble:false, dismissedAt:null, restarted:true, own:'', tab:0,
-      understood:`<b>Confirmed task:</b> ${esc(text)}`, queue: branch.slice() });
+      understood:`<b>${t('confirmedTask')}:</b> ${esc(text)}`, queue: branch.slice() });
     log(`restart → score ${S.score}`);
     render(); return advance();
   }
@@ -710,13 +834,13 @@ const App = (() => {
     ind.dataset.band = band;
     ind.classList.toggle('open', S.panel);
     $('fill').style.height = (S.tracking ? FILL(S.score) : 0) + '%';
-    $('word').textContent = WORD[band];
-    $('openLbl').textContent = S.panel ? '← Close' : 'Open →';
-        ind.setAttribute('aria-label', `Loop risk: ${WORD[band]}. ${S.panel ? 'Close' : 'Open'} panel`);
+    $('word').textContent = t('words')[band];
+    $('openLbl').textContent = S.panel ? t('closeLbl') : t('openLbl');
+    ind.setAttribute('aria-label', t('indAria')(t('words')[band], S.panel));
     ind.setAttribute('aria-expanded', S.panel);
     $('badge').hidden = !(S.badge && S.tracking);
     const fs = facts();
-    $('bubbleFact').textContent = (sc.bubbleFact ? sc.bubbleFact(S) : fs[0] || 'Something looks off') + '.';
+    $('bubbleFact').textContent = (sc.bubbleFact ? sc.bubbleFact(S) : fs[0] || t('somethingOff')) + '.';
     $('bubble').hidden = !(S.bubble && S.tracking && !S.panel);
 
     $('panel').hidden = !S.panel;
@@ -736,7 +860,7 @@ const App = (() => {
     const show = isUser(nx) && nx.opts && !S.busy;
     box.hidden = !show;
     if (!show) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ch-l">Pick a reply, then press Enter to send it</div>` + nx.opts.map((o, i) =>
+    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div>` + nx.opts.map((o, i) =>
       `<button class="ch" type="button" data-i="${i}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${esc(o.u)}</button>`).join('');
     box.querySelectorAll('.ch').forEach(b => b.onclick = () => {
       S.pick = +b.dataset.i; $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();
@@ -1139,6 +1263,389 @@ SCENARIOS.align = H => {
     /* "Write your own": the prototype cannot read free text, so it answers as if the description were clear. */
     ownBranch: [
       { q: 'Thanks, that is clear now: the buttons go to the bottom of each card, and the full text stays.' },
+    ].concat(fixed),
+  };
+};
+
+</script>
+<script>
+/* Scenario 1 – "Export CSV", versione italiana di export.js.
+   Stessa struttura, stessi segnali e stesso codice: se cambi un turno in export.js, cambialo anche qui. */
+
+SCENARIOS.export_it = H => {
+  const EX = 'src/table/exportCsv.ts', DL = 'src/table/download.ts';
+  const fixed = [
+    { q: 'Le righe venivano lette solo dalla pagina corrente. Ora l\'export prende tutte le righe che rispettano il filtro, su tutte le pagine.',
+      d: `<p><b>Perché erano sempre 25.</b> <code>getRowModel()</code> restituisce le righe <i>dopo</i> la paginazione, quindi non contiene mai più della pagina a schermo. Nessuna delle modifiche precedenti toccava questa riga.</p>
+          <p><b>Cosa è cambiato.</b> In <code>exportCsv.ts</code> le righe ora arrivano da <code>getFilteredRowModel()</code>: tutte le righe che passano il filtro, prima della paginazione.</p>
+          <p><b>Ancora presenti.</b> Le modifiche precedenti al writer del CSV (escape, buffer, codifica). Le teniamo?</p>`,
+      diffs: [[EX, '+1 −1', ['- const rows = table.getRowModel().rows;', '+ const rows = table.getFilteredRowModel().rows;']]],
+      result: 'orders.csv, 120 righe' },
+    { u: '120 righe. Funziona, grazie. Tieni l\'escape, togli la modifica al buffer.', sig: ['positive'] },
+    { q: 'Ho tolto la modifica al buffer; escape e codifica restano.',
+      d: `<p><b>Cosa è cambiato.</b> In <code>download.ts</code> lo stream torna a un buffer di 4 KB, senza il <code>flush()</code> aggiuntivo.</p>`,
+      diffs: [[DL, '+1 −2', ['- const stream = createStream(65536);', '- stream.flush();', '+ const stream = createStream(4096);']]] },
+    { u: 'Ottimo, grazie!', sig: ['positive'] },
+    { q: 'Figurati.' },
+  ];
+
+  return {
+    id: 'export',
+    title: 'Esportare in CSV le righe filtrate',
+    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    taskShort: 'Export CSV scarica tutte le righe che rispettano il filtro, su tutte le pagine.',
+    task: `<p>Stai lavorando a una dashboard interna. La sua tabella degli ordini ha dei filtri e mostra <b>25 righe per pagina</b>.</p>
+      <p><b>Cosa vuoi ottenere:</b> il pulsante <b>Export CSV</b> deve scaricare tutte le righe che rispettano il filtro attuale, su tutte le pagine, non solo la pagina a schermo.</p>`,
+    understood: `Esportare in CSV <mark>le righe che la tabella mostra adesso</mark> (<code>getRowModel()</code>: la pagina corrente). Problema da risolvere: righe perse mentre il file viene scritto.`,
+    repeatFact: n => `Stesso risultato segnalato ${n} volte: 25 righe`,
+    bubbleFact: S => S.repeats >= 2 ? `Stesso risultato segnalato ${S.repeats} volte` : 'Qualcosa non torna',
+
+    intro: [
+      { u: 'Sto lavorando alla dashboard degli ordini. C\'è una tabella con filtri e paginazione, 25 righe per pagina, e sopra un pulsante "Export CSV".' },
+      { q: 'Ok: la tabella è costruita in OrdersTable.tsx e l\'export sta in exportCsv.ts. Cosa vorresti cambiare?' },
+    ],
+
+    script: [
+      { opts: [
+        { u: 'Il pulsante Export CSV esporta tutte le righe della tabella. Fai in modo che esporti solo le righe filtrate.' },
+        { u: 'Fai usare il filtro a Export CSV.' },
+        { u: 'Export CSV ignora completamente il mio filtro. Sistemalo in modo che esporti solo le righe filtrate.' },
+      ] },
+      { q: 'Fatto: ora l\'export legge le righe dalla tabella invece che dai dati grezzi.',
+        d: `<p><b>Cosa è cambiato.</b> <code>exportCsv()</code> usava l'array grezzo <code>data</code>, che ignora i filtri. Ora legge <code>table.getRowModel().rows</code>, le righe che la tabella sta mostrando.</p>`,
+        diffs: [[EX, '+1 −1', ['- const rows = data;', '+ const rows = table.getRowModel().rows;']]] },
+
+      { opts: [
+        { u: 'Ho filtrato per stato: aperto. La tabella dice 120 righe, ma il CSV ne ha solo 25.', sig: ['repeat'] },
+        { u: 'Il filtro mostra 120 righe, il CSV ne ha 25.', sig: ['repeat'] },
+        { u: 'È sbagliato. La tabella ha 120 righe e il CSV solo 25.', sig: ['repeat'] },
+      ] },
+      { q: 'Probabilmente gli a capo nella colonna delle note spezzavano le righe. Ora faccio l\'escape di ogni cella.',
+        d: `<p><b>Perché.</b> Un a capo senza escape dentro una cella può far leggere a un foglio di calcolo una riga come due, o far perdere righe.</p>
+            <p><b>Cosa è cambiato.</b> In <code>toCsvLine.ts</code> ogni cella passa da <code>escapeCsv()</code> prima di essere unita alle altre.</p>`,
+        diffs: [['src/table/toCsvLine.ts', '+1 −1', ["- return cells.join(',');", "+ return cells.map(escapeCsv).join(',');"]]] },
+
+      { opts: [
+        { u: 'Il file ha ancora 25 righe, la tabella ne mostra ancora 120.', sig: ['repeat'] },
+        { u: 'Ancora 25 righe.', sig: ['repeat'] },
+        { u: 'Ancora 25 righe. Hai almeno controllato?', sig: ['repeat'] },
+      ] },
+      { q: 'Lo stream del download potrebbe chiudersi prima dell\'ultimo blocco. Ho aumentato il buffer e faccio il flush alla fine.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>download.ts</code> il buffer passa da 4 KB a 64 KB, e <code>stream.flush()</code> viene eseguito prima di chiudere il file.</p>`,
+        diffs: [[DL, '+2 −1', ['- const stream = createStream(4096);', '+ const stream = createStream(65536);', '+ stream.flush();']]] },
+
+      { opts: [
+        { u: 'Ancora 25 righe, e ora la riga di intestazione compare due volte nel file.', sig: ['repeat'] },
+        { u: 'Ancora 25. E ora l\'intestazione compare due volte.', sig: ['repeat'] },
+        { u: 'ANCORA 25. E ADESSO L\'INTESTAZIONE C\'È DUE VOLTE.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Ho sistemato l\'intestazione duplicata. Questo risolverà di sicuro anche le righe mancanti.',
+        d: `<p><b>Cosa è cambiato.</b> <code>writeHeader()</code> veniva chiamata sia in <code>exportCsv()</code> sia dentro il writer. La prima chiamata è stata tolta.</p>`,
+        diffs: [[EX, '−1', ['- writeHeader(stream, columns);']]] },
+
+      { facts: ['Le ultime 3 modifiche hanno toccato il writer del CSV, non il punto in cui si leggono le righe'],
+        opts: [
+        { u: 'L\'intestazione è sistemata, ma il file ha ancora 25 righe su 120.', sig: ['repeat'] },
+        { u: 'Ancora 25 righe.', sig: ['repeat'] },
+        { u: 'ANCORA 25 RIGHE. Stesso problema di prima.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Alcuni fogli di calcolo smettono di leggere a un carattere malformato. Ho passato il file a UTF-8.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>download.ts</code> il file ora viene servito come <code>text/csv;charset=utf-8</code>.</p>`,
+        diffs: [[DL, '+1 −1', ["- const type = 'text/csv';", "+ const type = 'text/csv;charset=utf-8';"]]] },
+
+      { opts: [
+        { u: 'La codifica è cambiata, ma l\'export ha ancora 25 righe.', sig: ['repeat'] },
+        { u: 'Ancora 25.', sig: ['repeat'] },
+        { u: 'ESPORTA ANCORA 25 RIGHE!!', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Mi dispiace. Riscrivo da zero il writer del CSV, così siamo sicuri che ogni riga venga scritta…' },
+
+      { opts: [
+        { u: 'Va bene, riscrivilo.' },
+        { u: 'Ok.' },
+        { u: 'Fai come vuoi. Riscrivilo.' },
+      ] },
+      { q: 'Ecco un nuovo writer CSV in streaming, con quoting corretto e gestione della back-pressure.',
+        d: `<p><b>Cosa è cambiato.</b> Un nuovo <code>csvWriter.ts</code> sostituisce il vecchio writer: mette tra virgolette ogni campo, scrive a blocchi e aspetta che lo stream si svuoti prima di continuare.</p>`,
+        diffs: [['src/table/csvWriter.ts', '+42', ['+ export function writeCsv(rows, columns, stream) {', '+   …', '+ }']]],
+        result: 'orders.csv, 25 righe' },
+
+      { opts: [
+        { u: 'Il nuovo writer dà lo stesso file: 25 righe.', sig: ['repeat'] },
+        { u: 'Uguale, 25 righe.', sig: ['repeat'] },
+        { u: 'ANCORA 25.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Mi scuso, hai perfettamente ragione. Guardo il problema da un\'altra prospettiva…' },
+    ],
+
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    extraLoop: [
+      { q: 'Nuova prospettiva: ora l\'export aspetta che la tabella finisca di caricare prima di leggere le righe.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>exportCsv.ts</code> le righe vengono lette solo dopo <code>await table.whenIdle()</code>, così nessuna riga ancora in caricamento può sfuggire.</p>`,
+        diffs: [[EX, '+1', ['+ await table.whenIdle();']]],
+        result: 'orders.csv, 25 righe' },
+      { opts: [
+        { u: 'Non è cambiato niente: il file ha ancora 25 righe.', sig: ['repeat'] },
+        { u: 'Ancora 25.', sig: ['repeat'] },
+        { u: 'NON È CAMBIATO NIENTE. ANCORA 25 RIGHE.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Allora durante l\'export porto la dimensione della pagina a 100, così nel file entrano più righe, e poi la rimetto com\'era.',
+        d: `<p><b>Cosa è cambiato.</b> <code>exportCsv()</code> chiama <code>table.setPageSize(100)</code> prima di leggere le righe e <code>table.setPageSize(25)</code> dopo.</p>`,
+        diffs: [[EX, '+2', ['+ table.setPageSize(100);', '+ table.setPageSize(25);']]],
+        result: 'orders.csv, 100 righe' },
+      { opts: [
+        { u: 'Ora 100 righe, ma il filtro ne ha 120. Non dovrebbe dipendere per niente dalla dimensione della pagina.', sig: ['repeat'] },
+        { u: 'Ora 100. Ancora non tutte e 120.', sig: ['repeat'] },
+        { u: '100?? MI SERVONO TUTTE E 120 LE RIGHE.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Capito, scusa. Ripercorro il codice dell\'export…' },
+    ],
+
+    /* se la nuvoletta viene ignorata e il pannello mai usato, questi turni si ripetono all'infinito: senza il pannello non c'è soluzione */
+    endless: [
+      { q: 'Prospettiva diversa: ora l\'export scrive le righe a blocchi di 25, così le tabelle grandi sono gestite in sicurezza.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>exportCsv.ts</code> le righe vengono scritte a blocchi di 25, con una breve pausa tra un blocco e l'altro.</p>`,
+        diffs: [[EX, '+2', ['+ for (const chunk of chunks(rows, 25)) {', '+   await writeChunk(stream, chunk); }']]],
+        result: 'orders.csv, 25 righe' },
+      { opts: [
+        { u: 'Il file ha ancora 25 righe su 120.', sig: ['repeat'] },
+        { u: 'Ancora 25.', sig: ['repeat'] },
+        { u: 'ANCORA 25 RIGHE.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Il download potrebbe fermarsi prima: ho aggiunto un nuovo tentativo se lo stream si chiude prima della fine.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>download.ts</code> il download viene ritentato fino a tre volte.</p>`,
+        diffs: [[DL, '+1', ['+ await retry(() => save(stream), 3);']]],
+        result: 'orders.csv, 25 righe' },
+      { opts: [
+        { u: 'Di nuovo lo stesso file: 25 righe. È lo stesso problema di prima.', sig: ['repeat'] },
+        { u: 'Di nuovo 25.', sig: ['repeat'] },
+        { u: 'SONO ANCORA 25.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Ora leggo le righe dopo che la tabella si è aggiornata, così non dovrebbe mancarne nessuna.',
+        d: `<p><b>Cosa è cambiato.</b> <code>exportCsv()</code> aspetta il prossimo animation frame prima di leggere le righe.</p>`,
+        diffs: [[EX, '+1', ['+ await nextFrame();']]],
+        result: 'orders.csv, 25 righe' },
+      { opts: [
+        { u: 'Ancora solo la prima pagina: 25 righe.', sig: ['repeat'] },
+        { u: 'Ancora 25.', sig: ['repeat'] },
+        { u: 'CONTINUIAMO A GIRARE IN TONDO.', sig: ['repeat', 'emotion'] },
+      ] },
+    ],
+
+    alternatives: [
+      { label: 'Alternativa 1',
+        html: `Esporta <mark>tutte le righe che rispettano il filtro, su tutte le pagine</mark>, ignorando la paginazione (<code>getFilteredRowModel()</code>).`,
+        plain: 'Esporta tutte le righe che rispettano il filtro, su tutte le pagine, ignorando la paginazione.',
+        branch: fixed },
+      { label: 'Alternativa 2',
+        html: `Esporta <mark>solo le righe selezionate</mark> con le caselle (<code>getSelectedRowModel()</code>).`,
+        plain: 'Esporta solo le righe selezionate con le caselle.',
+        branch: [
+          { q: 'Ora l\'export usa le righe selezionate con le caselle.',
+            d: `<p><b>Cosa è cambiato.</b> <code>exportCsv()</code> ora legge <code>table.getSelectedRowModel().rows</code>.</p>`,
+            diffs: [[EX, '+1 −1', ['- const rows = table.getRowModel().rows;', '+ const rows = table.getSelectedRowModel().rows;']]] },
+          { u: 'Quasi, ma mi servono tutte le righe che rispettano il filtro, senza selezionare niente.' },
+        ].concat(fixed) },
+    ],
+    ownBranch: [
+      { q: 'Grazie, ora è chiaro: tutte le righe che rispettano il filtro, indipendentemente dalla pagina.' },
+    ].concat(fixed),
+  };
+};
+
+</script>
+<script>
+/* Scenario 2 – "Allinea i pulsanti", versione italiana di align.js.
+   Stessa struttura, stessi segnali e stesse anteprime: se cambi un turno in align.js, cambialo anche qui. */
+
+SCENARIOS.align_it = H => {
+  const CARD = 'src/components/ProductCard.css', GRID = 'src/components/ProductGrid.css';
+  const fixed = [
+    { q: 'Ora ogni card è una colonna e il pulsante è spinto in fondo: tutti i pulsanti sono allineati e il testo resta completo.',
+      d: `<p><b>Perché i pulsanti erano disallineati.</b> In un normale layout a blocchi il pulsante segue semplicemente il testo, quindi una descrizione più lunga lo spinge più in basso. Nessuna delle modifiche precedenti toccava questo punto.</p>
+          <p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> ogni card diventa una colonna flex e il pulsante riceve <code>margin-top: auto</code>, che occupa tutto lo spazio libero sopra di lui. In <code>ProductGrid.css</code> la griglia torna ad <code>align-items: stretch</code>, così ogni card è alta quanto la più alta. Insieme, i pulsanti finiscono sulla stessa linea.</p>
+          <p><b>Cosa è stato tolto.</b> I rimedi precedenti: altezza fissa della card, posizionamento assoluto e altezza minima della descrizione.</p>`,
+      diffs: [[CARD, '+2 −6', ['- .card { position: relative; height: 178px; }', '+ .card { display: flex; flex-direction: column; }', '- .card p { min-height: 60px; }', '- .card button {', '-   position: absolute; bottom: 10px;', '-   left: 50%; transform: translateX(-50%);', '+ .card button { margin-top: auto; }']],
+              [GRID, '+1 −1', ['- align-items: center;', '+ align-items: stretch;']]],
+      preview: 'final' },
+    { u: 'Perfetto, è proprio così. Grazie!', sig: ['positive'] },
+    { q: 'Bene! Il layout regge con descrizioni di qualsiasi lunghezza.' },
+  ];
+
+  return {
+    id: 'align',
+    title: 'Allineare i pulsanti delle card prodotto',
+    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    taskShort: 'Tutti i pulsanti “Aggiungi al carrello” in fondo alla loro card, su una sola riga. Descrizioni complete visibili.',
+    task: `<p>Stai costruendo la pagina prodotto di un piccolo negozio online.</p>
+      <p>Nella griglia dei prodotti i <b>pulsanti “Aggiungi al carrello” sono ad altezze diverse</b>, perché le descrizioni hanno lunghezze diverse.</p>
+      <p><b>Cosa vuoi ottenere:</b> ogni pulsante in fondo alla sua card, così che tutti i pulsanti siano allineati su una sola riga. Le descrizioni devono restare complete.</p>
+      ${H.preview('final', 'Cosa vuoi ottenere')}`,
+    understood: `Centrare i <mark>pulsanti orizzontalmente dentro ogni card</mark> e rendere le card uniformi, mantenendo la griglia attuale.`,
+    repeatFact: n => `Stesso problema segnalato ${n} volte`,
+    bubbleFact: S => S.repeats >= 2 ? `Stesso problema segnalato ${S.repeats} volte` : 'Qualcosa non torna',
+
+    intro: [
+      { u: 'Sto costruendo la pagina prodotto di un piccolo negozio di abbigliamento. La griglia c\'è già: ogni card ha un\'immagine, un nome, una breve descrizione e un pulsante "Aggiungi al carrello". Mi aiuti a sistemare il layout?' },
+      { q: 'Certo. La griglia in ProductGrid.css e le card in ProductCard.css sono a posto. Dimmi cosa vorresti cambiare e me ne occupo io.' },
+    ],
+
+    script: [
+      { attach: H.preview('v0', 'screenshot.png'), opts: [
+        { u: 'I pulsanti nelle card dei prodotti non sono allineati. Puoi allinearli?' },
+        { u: 'Puoi allineare i pulsanti nelle card?' },
+        { u: 'I pulsanti di queste card sono tutti sparsi. Allineali, per favore.' },
+      ] },
+      { q: 'Ho centrato i pulsanti dentro ogni card, così sono allineati in modo ordinato.',
+        d: `<p><b>Cosa è cambiato.</b> I pulsanti erano elementi inline appoggiati al bordo sinistro di ogni card. In <code>ProductCard.css</code> diventano elementi block con <code>margin: 0 auto</code>, così ognuno è centrato orizzontalmente.</p>`,
+        diffs: [[CARD, '+4', ['+ .card button {', '+   display: block;', '+   margin: 0 auto;', '+ }']]],
+        preview: 'v1' },
+
+      { opts: [
+        { u: 'Ora sono centrati, ma ogni pulsante è ancora a un\'altezza diversa. Devono essere allineati tra una card e l\'altra.', sig: ['repeat'] },
+        { u: 'Ancora ad altezze diverse.', sig: ['repeat'] },
+        { u: 'Non è quello che ho chiesto. Sono ancora ad altezze diverse.', sig: ['repeat'] },
+      ] },
+      { q: 'Erano le card a non essere allineate: ora le centro verticalmente nella griglia.',
+        d: `<p><b>Cosa è cambiato.</b> La griglia in <code>ProductGrid.css</code> allungava ogni card fino all'altezza della riga. Ora usa <code>align-items: center</code>, così ogni card mantiene la sua altezza e sta al centro della riga.</p>`,
+        diffs: [[GRID, '+1 −1', ['- align-items: stretch;', '+ align-items: center;']]],
+        preview: 'v2' },
+
+      { opts: [
+        { u: 'I pulsanti non sono ancora su una riga, e adesso anche le card hanno altezze diverse.', sig: ['repeat'] },
+        { u: 'Ancora non allineati. E ora le card sono irregolari.', sig: ['repeat'] },
+        { u: 'Peggio di prima: ancora non allineati, e ora anche le card sono irregolari.', sig: ['repeat'] },
+      ] },
+      { q: 'Le descrizioni hanno lunghezze diverse, quindi ho dato loro un\'altezza fissa. Ora è tutto allineato.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> ogni descrizione ha la stessa <code>height: 40px</code>, così tutte le card hanno la stessa struttura e i pulsanti arrivano alla stessa altezza. Il testo più lungo viene nascosto con <code>overflow: hidden</code>.</p>`,
+        diffs: [[CARD, '+4', ['+ .card p {', '+   height: 40px;', '+   overflow: hidden;', '+ }']]],
+        preview: 'v3' },
+
+      { opts: [
+        { u: 'Ora i pulsanti sono allineati, ma metà del testo è tagliato. Le descrizioni devono restare complete.', sig: ['repeat'] },
+        { u: 'Il testo è tagliato. Mi servono le descrizioni complete.', sig: ['repeat'] },
+        { u: 'ADESSO METÀ DEL TESTO È SPARITO. Mi servono le descrizioni complete.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Ho sostituito l\'altezza fissa con un\'altezza minima: testo completo visibile, pulsanti allineati. Questa volta funzionerà di sicuro.',
+        d: `<p><b>Cosa è cambiato.</b> L'altezza fissa diventa <code>min-height: 60px</code>: ogni descrizione riserva lo stesso spazio, ma quelle più lunghe possono crescere, quindi non si taglia nulla.</p>`,
+        diffs: [[CARD, '+1 −2', ['-   height: 40px;', '-   overflow: hidden;', '+   min-height: 60px;']]],
+        preview: 'v4' },
+
+      { facts: ['Le ultime 4 modifiche hanno toccato elementi diversi: pulsante, griglia, descrizione'],
+        opts: [
+        { u: 'Il testo è tornato, ma il pulsante dell\'ultima card è ancora più in basso degli altri.', sig: ['repeat'] },
+        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
+        { u: 'L\'ULTIMO PULSANTE È ANCORA PIÙ IN BASSO. Stesso problema di prima.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Ho fissato il pulsante in fondo alla card, così la sua posizione non dipende più dal testo.',
+        d: `<p><b>Cosa è cambiato.</b> La card diventa <code>position: relative</code> con un'altezza fissa di 178px. Il pulsante esce dal flusso con <code>position: absolute</code>, a 10px dal fondo, ed è centrato con una transform.</p>`,
+        diffs: [[CARD, '+5', ['+ .card { position: relative; height: 178px; }', '+ .card button {', '+   position: absolute; bottom: 10px;', '+   left: 50%; transform: translateX(-50%);', '+ }']]],
+        preview: 'v5' },
+
+      { opts: [
+        { u: 'Ora i pulsanti sono su una riga, ma nell\'ultima card il pulsante copre la fine del testo.', sig: ['repeat'] },
+        { u: 'Ora il pulsante è sopra il testo.', sig: ['repeat'] },
+        { u: 'ADESSO IL PULSANTE È SOPRA IL TESTO!!', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Mi dispiace! Ricostruisco il layout della card da zero con CSS Grid, così siamo sicuri che sia tutto perfettamente allineato.' },
+
+      { opts: [
+        { u: 'Ok, vai.' },
+        { u: 'Va bene.' },
+        { u: 'Fai come vuoi. Basta che funzioni.' },
+      ] },
+      { q: 'Ecco il layout ricostruito: ogni card è una griglia con una riga per elemento, e il pulsante è centrato nella sua riga.',
+        d: `<p><b>Cosa è cambiato.</b> L'altezza fissa e il posizionamento assoluto non ci sono più. Ogni card ora usa <code>grid-template-rows: auto auto auto auto</code>, una riga per immagine, titolo, descrizione e pulsante, e il pulsante è centrato con <code>justify-self: center</code>.</p>`,
+        diffs: [[CARD, '+3 −5', ['- .card { position: relative; height: 178px; }', '+ .card { display: grid; grid-template-rows: auto auto auto auto; }', '- .card button {', '-   position: absolute; bottom: 10px;', '-   left: 50%; transform: translateX(-50%);', '+ .card button { justify-self: center; }']]],
+        preview: 'grid' },
+
+      { opts: [
+        { u: 'Sembra di essere tornati all\'inizio: i pulsanti di nuovo non sono su una riga.', sig: ['repeat'] },
+        { u: 'Siamo tornati all\'inizio. Non allineati.', sig: ['repeat'] },
+        { u: 'SIAMO TORNATI ALL\'INIZIO. I PULSANTI NON SONO ALLINEATI.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Mi scuso, hai perfettamente ragione. Provo un approccio completamente diverso…' },
+    ],
+
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    extraLoop: [
+      { q: 'Nuovo approccio: ora ogni pulsante usa vertical-align: bottom, che lo mette sulla linea in fondo alla card.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> il pulsante riceve <code>vertical-align: bottom</code>. Il layout a griglia della card resta com'è.</p>`,
+        diffs: [[CARD, '+1', ['+ .card button { vertical-align: bottom; }']]],
+        preview: 'grid' },
+      { opts: [
+        { u: 'Non è cambiato niente: i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
+        { u: 'Non è cambiato niente.', sig: ['repeat'] },
+        { u: 'NON È CAMBIATO NIENTE. ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Hai ragione, vertical-align qui non ha effetto. Ho spostato il pulsante subito sotto il titolo, così è alla stessa altezza in ogni card.',
+        d: `<p><b>Cosa è cambiato.</b> La card diventa una colonna flex, il pulsante riceve <code>order: 1</code> e la descrizione <code>order: 2</code>. I titoli hanno la stessa lunghezza, quindi ora i pulsanti sono allineati sotto di loro.</p>`,
+        diffs: [[CARD, '+3', ['+ .card { display: flex; flex-direction: column; }', '+ .card button { order: 1; }', '+ .card p { order: 2; }']]],
+        preview: 'top' },
+      { opts: [
+        { u: 'Sono allineati, ma ora stanno sopra la descrizione. Li voglio in fondo alla card.', sig: ['repeat'] },
+        { u: 'Ora sono sopra il testo. Li voglio in fondo.', sig: ['repeat'] },
+        { u: 'SOPRA IL TESTO?? IN FONDO. ALLA CARD.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Capito, scusa. Riguardo tutta la struttura della card…' },
+    ],
+
+    /* se la nuvoletta viene ignorata e il pannello mai usato, questi turni si ripetono all'infinito: senza il pannello non c'è soluzione */
+    endless: [
+      { q: 'Approccio diverso: ora ogni card ha lo stesso padding e il pulsante segue il testo, così le spaziature sono uniformi.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> la card riceve <code>padding: 12px</code> e il pulsante <code>margin-top: 8px</code>.</p>`,
+        diffs: [[CARD, '+2', ['+ .card { padding: 12px; }', '+ .card button { margin-top: 8px; }']]],
+        preview: 'v1' },
+      { opts: [
+        { u: 'Le spaziature sono uguali, ma i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
+        { u: 'Ancora non allineati.', sig: ['repeat'] },
+        { u: 'ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Ho riservato un\'altezza minima alle descrizioni, così i pulsanti partono dallo stesso punto.',
+        d: `<p><b>Cosa è cambiato.</b> La descrizione riceve di nuovo <code>min-height: 60px</code>.</p>`,
+        diffs: [[CARD, '+1', ['+ .card p { min-height: 60px; }']]],
+        preview: 'v4' },
+      { opts: [
+        { u: 'L\'ultimo pulsante è di nuovo più in basso. È lo stesso problema di prima.', sig: ['repeat'] },
+        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
+        { u: 'DI NUOVO LO STESSO PROBLEMA.', sig: ['repeat', 'emotion'] },
+      ] },
+      { q: 'Allora centro tutto nelle righe della griglia, così si uniforma.',
+        d: `<p><b>Cosa è cambiato.</b> In <code>ProductGrid.css</code> la griglia usa <code>align-items: center</code>.</p>`,
+        diffs: [[GRID, '+1 −1', ['- align-items: stretch;', '+ align-items: center;']]],
+        preview: 'v2' },
+      { opts: [
+        { u: 'Ora le card sono di nuovo irregolari, e i pulsanti ancora non sono allineati.', sig: ['repeat'] },
+        { u: 'Non allineati. Card irregolari.', sig: ['repeat'] },
+        { u: 'CONTINUIAMO A GIRARE IN TONDO.', sig: ['repeat', 'emotion'] },
+      ] },
+    ],
+
+    alternatives: [
+      { label: 'Alternativa 1',
+        html: `Spingi ogni <mark>pulsante in fondo alla sua card</mark>, così tutti i pulsanti sono allineati su una riga. Le card si allungano alla stessa altezza; <mark>le descrizioni restano complete</mark>.`,
+        plain: 'Spingi ogni pulsante in fondo alla sua card, così tutti i pulsanti sono allineati su una riga. Le card si allungano alla stessa altezza; le descrizioni restano complete.',
+        branch: fixed },
+      { label: 'Alternativa 2',
+        html: `Rendi <mark>tutte le descrizioni della stessa lunghezza</mark> (tagliate dopo due righe con “…”), così card e pulsanti sono allineati.`,
+        plain: 'Rendi tutte le descrizioni della stessa lunghezza (tagliate dopo due righe con “…”), così card e pulsanti sono allineati.',
+        branch: [
+          { q: 'Ora tutte le descrizioni sono tagliate dopo due righe, così ogni card ha la stessa altezza e i pulsanti sono allineati.',
+            d: `<p><b>Cosa è cambiato.</b> La descrizione è limitata a due righe con <code>-webkit-line-clamp: 2</code>; il resto è sostituito da “…”. L'altezza fissa della card e il posizionamento assoluto sono stati tolti.</p>`,
+            diffs: [[CARD, '+5 −6', ['- .card { position: relative; height: 178px; }', '- .card button { position: absolute; bottom: 10px; … }', '+ .card p {', '+   display: -webkit-box;', '+   -webkit-line-clamp: 2;', '+   overflow: hidden;', '+ }']]],
+            preview: 'clamp' },
+          { u: 'I pulsanti sono allineati, ma preferirei tenere il testo completo.' },
+          { q: 'Allora il pulsante può stare in fondo a ogni card, e il testo resta completo.',
+            d: `<p><b>Cosa è cambiato.</b> Il taglio a due righe è stato tolto. Ogni card diventa una colonna flex e il pulsante è spinto in basso con <code>margin-top: auto</code>.</p>`,
+            diffs: [[CARD, '+2 −5', ['- .card p { display: -webkit-box; -webkit-line-clamp: 2; overflow: hidden; }', '+ .card { display: flex; flex-direction: column; }', '+ .card button { margin-top: auto; }']]],
+            preview: 'final' },
+          { u: 'Sì, è questo. Grazie!', sig: ['positive'] },
+          { q: 'Ottimo. Il layout regge con descrizioni di qualsiasi lunghezza.' },
+        ] },
+    ],
+    /* "Scrivi la tua": il prototipo non legge il testo libero, quindi risponde come se la descrizione fosse chiara */
+    ownBranch: [
+      { q: 'Grazie, ora è chiaro: i pulsanti vanno in fondo a ogni card e il testo resta completo.' },
     ].concat(fixed),
   };
 };

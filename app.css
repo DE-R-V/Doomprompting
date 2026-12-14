@@ -154,7 +154,7 @@ code { background:var(--surf2); padding:1px 5px; border-radius:3px; }
 
 /* task card */
 .modalbg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:20; }
-.modal { width:min(580px,94vw); background:var(--surf); border:1px solid var(--line); border-radius:var(--r); padding:24px 26px; display:flex; flex-direction:column; gap:12px; }
+.modal { width:min(620px,94vw); background:var(--surf); border:1px solid var(--line); border-radius:var(--r); padding:24px 26px; display:flex; flex-direction:column; gap:12px; }
 .tlabel { font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--blue); }
 .modal p { margin:0 0 8px; } .thow { color:var(--muted); font-size:14px; }
 
@@ -235,3 +235,13 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
 /* small screens: the prototype is made for a computer */
 .narrow { display:none; }
 @media (max-width: 899px) { .narrow { display:block; position:fixed; inset:0 0 auto 0; z-index:60; background:var(--surf); color:var(--ink); border-bottom:1px solid var(--line); font-weight:700; padding:12px 16px; text-align:center; } }
+
+/* language selector (chooser and task window: test scaffolding, not part of the design) */
+.thead { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.langsel { display:inline-flex; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+.langsel button { font:inherit; font-size:13px; background:transparent; color:var(--muted); border:0; padding:5px 12px; cursor:pointer; }
+.langsel button + button { border-left:1px solid var(--line); }
+.langsel button[aria-pressed=true] { background:var(--surf2); color:var(--ink); font-weight:700; }
+.langsel button:hover { color:var(--ink); }
+.langsel button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+.chooser .langsel { margin-bottom:28px; }

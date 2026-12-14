@@ -53,6 +53,13 @@ These values are examples, to be tuned with real data.
 - **"Your task"** reopens the task window.
 - The "Pick a reply" box, the task window and F2 are test scaffolding, not part of the design.
 
+## Languages
+
+The prototype is in **English** and **Italian**. The selector is on the first screen and in the task window (before the test starts). `?lang=it` in the URL opens the Italian version directly, for example `prototype.html?lang=it#align`. The last choice is remembered by the browser.
+
+- Interface texts are in `i18n.js`.
+- Each scenario has an Italian copy: `scenarios/align.it.js` and `scenarios/export.it.js`. Same turns, signals and previews as the English file: a change to one needs the same change to the other.
+
 ## Presentation mode
 
 Opens the chat at a given state, instantly and without the test scaffolding. Useful for screenshots and demos.
@@ -69,5 +76,6 @@ prototype.html?s=align&present&do=0,0,0,0,0,0,panel
   - `panel`, `close`, `x` (dismiss the bubble), `t0` `t1` `t2` (panel tab), `go` (start again), `reset`, `pause`, `about`;
   - `more` (open the last details), `img` (open the last preview large), `task`, `up` (scroll to the top).
 - `own=…`: fills "Write your own".
+- `lang=it`: the Italian version.
 
 Without `present`, `do` still works and the test scaffolding stays visible.

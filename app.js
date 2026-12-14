@@ -14,12 +14,8 @@ window.H = {
   },
   result(text) { return `<div class="result">⬇ ${text}</div>`; },
   /* product-card grid preview for the "align" scenario */
-  preview(v, label='Preview') {
-    const P = [
-      ['Linen shirt', 'Light linen shirt.'],
-      ['Cotton tee', 'Organic cotton tee with a relaxed fit, reinforced seams and a soft brushed finish.'],
-      ['Wool overshirt', 'Wool overshirt with two chest pockets, a horn-button placket and a brushed inner lining that keeps you warm on colder autumn days. Machine washable at 30°, dry flat.']
-    ];
+  preview(v, label) {
+    const P = t('products');
     const V = {
       v0:    { grid:'stretch', card:'', p:'', btn:'' },
       v1:    { grid:'stretch', card:'', p:'', btn:'display:block;margin:0 auto;' },
@@ -32,15 +28,15 @@ window.H = {
       top:   { grid:'stretch', card:'display:flex;flex-direction:column;', p:'order:2;', btn:'order:1;align-self:flex-start;margin-top:6px;' },
       clamp: { grid:'stretch', card:'', p:'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;', btn:'' }
     }[v];
-    const cards = P.map(([t, d]) => `
+    const cards = P.map(([name, desc]) => `
       <div style="background:#fff;border:1px solid #DDD;border-radius:8px;padding:10px;font:11px/14px system-ui,sans-serif;color:#222;${V.card}">
         <div style="height:46px;border-radius:5px;background:#E4E4E4;margin-bottom:7px"></div>
-        <div style="font-weight:700;font-size:12px">${t}</div>
-        <p style="margin:4px 0 8px;${V.p}">${d}</p>
-        <button style="font:700 12px system-ui,sans-serif;background:#5B3CC4;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:default;white-space:nowrap;${V.btn}">Add to cart</button>
+        <div style="font-weight:700;font-size:12px">${name}</div>
+        <p style="margin:4px 0 8px;${V.p}">${desc}</p>
+        <button style="font:700 12px system-ui,sans-serif;background:#5B3CC4;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:default;white-space:nowrap;${V.btn}">${t('addToCart')}</button>
       </div>`).join('');
-    const name = label === 'Preview' ? `preview-${v}.png` : label;
-    return `<div class="preview" data-name="${name}" role="img" aria-label="${label}: product cards" title="Click to open"><div class="f">${label}</div><div class="stage"><div style="display:grid;grid-template-columns:repeat(3,150px);gap:10px;align-items:${V.grid}">${cards}</div></div></div>`;
+    const name = label || `preview-${v}.png`, lab = label || t('preview');
+    return `<div class="preview" data-name="${name}" role="img" aria-label="${lab}: ${t('productCards')}" title="${t('clickToOpen')}"><div class="f">${lab}</div><div class="stage"><div style="display:grid;grid-template-columns:repeat(3,${t('cardWidth')}px);gap:10px;align-items:${V.grid}">${cards}</div></div></div>`;
   }
 };
 
@@ -50,7 +46,6 @@ const App = (() => {
   let FAST = false, PRESENT = false;   /* presentation mode: jump to a state instantly, no test scaffolding */
   const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
   const BAND = s => s === 0 ? 'empty' : s < 30 ? 'blue' : s < 50 ? 'amber' : 'red';
-  const WORD = { empty:'None yet', blue:'Low', amber:'Medium', red:'High', off:'Paused' };  /* label: Loop risk */
   const FILL = s => s === 0 ? 0 : Math.min(94, 14 + s * 0.85);
 
   let sc, S;
@@ -67,6 +62,8 @@ const App = (() => {
     const id = p.get('s') || location.hash.slice(1);
     if (p.get('debug')) $('debug').hidden = false;
     document.querySelectorAll('.choice').forEach(a => a.onclick = e => { e.preventDefault(); start(a.dataset.s); });
+    document.querySelectorAll('.langsel button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+    applyStatic();
     if (!id || !SCENARIOS[id]) { $('chooser').hidden = false; return; }
     PRESENT = p.has('present');
     FAST = PRESENT || p.has('do');
@@ -109,8 +106,26 @@ const App = (() => {
     document.body.dataset.ready = '1';
   }
 
+  /* ----- language (selector in the chooser and in the task window) ----- */
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+    document.querySelectorAll('[data-t-html]').forEach(e => { e.innerHTML = t(e.dataset.tHtml); });
+    document.querySelectorAll('[data-t-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.tAria)));
+    document.querySelectorAll('[data-chat]').forEach(e => { e.textContent = t('chats')[+e.dataset.chat]; });
+    document.querySelectorAll('.langsel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  }
+  function setLang(l) {
+    if (!I18N[l] || l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
+    applyStatic();
+    if (sc && !$('app').hidden) { S.run++; start(sc.id); }   /* only offered before the test starts */
+  }
+
   function start(id) {
-    sc = SCENARIOS[id](H);
+    sc = (LANG !== 'en' && SCENARIOS[id + '_' + LANG] || SCENARIOS[id])(H);
     S = fresh();
     $('chooser').hidden = true; $('app').hidden = false;
     $('msgs').innerHTML = '';
@@ -118,7 +133,7 @@ const App = (() => {
     document.title = sc.title + ' – Assistant';
     $('chatTitle').textContent = sc.title; $('chatHead').textContent = sc.title;
     $('taskText').innerHTML = sc.task;
-    $('taskHow').innerHTML = sc.how || 'The messages are already written: read each one and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.';
+    $('taskHow').innerHTML = sc.how || t('how');
     if (!new URLSearchParams(location.search).has('present')) openTask(false);
     if (!wired) wire();
     render(); S.ready = advance();
@@ -169,8 +184,8 @@ const App = (() => {
   }
   /* the task opens as a window over the chat, so it never squeezes the conversation */
   function openTask(again) {
-    $('taskGo').textContent = again ? 'Back to the chat' : 'Start';
-    $('taskHow').hidden = again;
+    $('taskGo').textContent = again ? t('backToChat') : t('start');
+    $('taskHow').hidden = again; $('taskLang').hidden = again;
     $('task').hidden = false; $('taskGo').focus();
   }
   function closeTask() { if (!S.t0) { S.t0 = Date.now(); log('task closed, test starts'); } S.started = true; $('task').hidden = true; $('input').focus(); }
@@ -183,7 +198,7 @@ const App = (() => {
     if (it.preview) h += H.preview(it.preview);
     if (it.result) h += H.result(it.result);
     const diffs = (it.diffs || []).map(([f, st, l]) => H.diff(f, st, l)).join('');
-    if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? 'Details and changes' : 'Details'} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">Changes</div>${diffs}` : ''}</div>`;
+    if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? t('detailsChanges') : t('details')} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">${t('changes')}</div>${diffs}` : ''}</div>`;
     return h;
   }
 
@@ -205,7 +220,7 @@ const App = (() => {
 
   async function agentSay(item, run) {
     S.busy = true; render();
-    const box = addHTML('ma', '<div class="working">Working…</div>');
+    const box = addHTML('ma', `<div class="working">${t('working')}</div>`);
     await sleep(item.wait || 1100 + Math.random() * 500);
     if (run !== S.run) { box.remove(); return false; }
     box.innerHTML = '';
@@ -235,7 +250,7 @@ const App = (() => {
     S.pick = null;
     $('input').value = next && !next.opts ? next.u : '';
     fit();
-    $('input').placeholder = !next ? (PRESENT ? 'Message Assistant' : 'End of the scripted conversation.') : next.opts && !PRESENT ? 'Pick a reply above' : 'Message Assistant';
+    $('input').placeholder = !next ? (PRESENT ? t('phMessage') : t('phEnd')) : next.opts && !PRESENT ? t('phPick') : t('phMessage');
     $('attach').hidden = !(next && next.attach);
     render();
     scrollDown();   /* the reply box takes space: keep the last message in view */
@@ -289,7 +304,7 @@ const App = (() => {
     if (S.tracking && S.score === 0 && !S.note) return f;
     if (S.note) f.push(S.note);
     if (S.repeats >= 2) f.push(sc.repeatFact(S.repeats));
-    if (S.emotions) f.push(`${S.emotions} message${S.emotions > 1 ? 's' : ''} in capitals`);
+    if (S.emotions) f.push(t('capitals')(S.emotions));
     return f.concat(S.extraFacts);
   }
 
@@ -301,41 +316,41 @@ const App = (() => {
     const band = S.tracking ? BAND(S.score) : 'off';
     const f = facts();
     const altsOn = S.tracking && !S.restarted && S.score >= 30 && sc.alternatives;
-    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat('Write your own') : null;
+    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat(t('writeOwn')) : null;
     if (!altsOn) S.tab = 0;
     const onOwn = !altsOn || S.tab === tabs.length - 1;
-    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>Loop risk: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${WORD[band]}</span></span>`;
+    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>${t('loopRisk')}: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${t('words')[band]}</span></span>`;
     $('panel').innerHTML = `
-      <section class="psec" aria-label="Your request as understood">
+      <section class="psec" aria-label="${t('understoodH')}">
       <div class="ph">
-        <div class="sec">Your request as understood</div>
-        <button class="px" id="pX" type="button" aria-label="Close panel">×</button>
+        <div class="sec">${t('understoodH')}</div>
+        <button class="px" id="pX" type="button" aria-label="${t('closePanel')}">×</button>
       </div>
       <div class="box">${S.understood}</div>
       </section>
-      <section class="psec" aria-label="How it's going">
-      <div class="sec">How it's going</div>
-      <div class="box">${!S.tracking ? '<span class="nothing">The indicator is paused for this chat.</span>'
-        : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : '<span class="nothing">Nothing to report.</span>'}</div>
+      <section class="psec" aria-label="${t('goingH')}">
+      <div class="sec">${t('goingH')}</div>
+      <div class="box">${!S.tracking ? `<span class="nothing">${t('paused')}</span>`
+        : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : `<span class="nothing">${t('nothing')}</span>`}</div>
       <div class="state">${chip}</div>
       <div class="btns">
-        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : 'disabled title="Nothing to reset"'}>Reset indicator</button>
-        <button class="btn stop" id="pStop" type="button">${S.tracking ? 'Pause the indicator' : 'Resume the indicator'}</button>
+        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button>
+        <button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button>
       </div>
       </section>
-      <section class="psec" aria-label="Not what you wanted?">
-      <div class="sec">Not what you wanted?</div>
+      <section class="psec" aria-label="${t('notWantedH')}">
+      <div class="sec">${t('notWantedH')}</div>
       ${tabs ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" data-i="${i}" aria-selected="${S.tab === i}" type="button">${t}</button>`).join('')}</div>` : ''}
       ${onOwn
-        ? `<textarea class="own" id="pOwn" placeholder="Describe what you need, as precisely as you can…">${esc(S.own)}</textarea>
-           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>Start again with my description</button>`
+        ? `<textarea class="own" id="pOwn" placeholder="${t('ownPh')}">${esc(S.own)}</textarea>
+           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button>`
         : `<div class="alt">${sc.alternatives[S.tab].html}</div>
-           <button class="primary" id="pGo" type="button">Start again with this</button>`}
-      <div class="muted">Starting again keeps your current code. You can say otherwise in the chat.</div>
+           <button class="primary" id="pGo" type="button">${t('goAlt')}</button>`}
+      <div class="muted">${t('keepsCode')}</div>
       </section>
-      <section class="psec aboutwrap" aria-label="About this panel">
-        <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>About this panel</span> ${CHEV}</button>
-        <div class="about" id="pAbout" ${S.about ? '' : 'hidden'}>The indicator next to the message box watches the <b>conversation</b>: results reported again, changes to the same code, messages in capitals. Here you can check how your request was understood and correct it. Closing this panel changes nothing.</div>
+      <section class="psec aboutwrap" aria-label="${t('aboutH')}">
+        <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>${t('aboutH')}</span> ${CHEV}</button>
+        <div class="about" id="pAbout" ${S.about ? '' : 'hidden'}>${t('about')}</div>
       </section>`;
     $('pX').onclick = closePanel;
     $('pInfo').onclick = () => { S.about = !S.about; renderPanel(); };
@@ -355,12 +370,12 @@ const App = (() => {
     S.run++;                                   // stops any reply in progress
     document.querySelectorAll('.ma .working').forEach(t => t.parentElement.remove());
     S.panel = false;
-    addHTML('divider', 'Restarted here');
-    addHTML('sys', `<h4>Confirmed task</h4>${esc(text)}<div class="from">Starting from: current code</div>`);
+    addHTML('divider', t('restartedHere'));
+    addHTML('sys', `<h4>${t('confirmedTask')}</h4>${esc(text)}<div class="from">${t('startingFrom')}</div>`);
     S.score = Math.min(S.score, 15);
-    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:'Restarted with a confirmed task',
+    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
       badge:false, bubble:false, dismissedAt:null, restarted:true, own:'', tab:0,
-      understood:`<b>Confirmed task:</b> ${esc(text)}`, queue: branch.slice() });
+      understood:`<b>${t('confirmedTask')}:</b> ${esc(text)}`, queue: branch.slice() });
     log(`restart → score ${S.score}`);
     render(); return advance();
   }
@@ -372,13 +387,13 @@ const App = (() => {
     ind.dataset.band = band;
     ind.classList.toggle('open', S.panel);
     $('fill').style.height = (S.tracking ? FILL(S.score) : 0) + '%';
-    $('word').textContent = WORD[band];
-    $('openLbl').textContent = S.panel ? '← Close' : 'Open →';
-        ind.setAttribute('aria-label', `Loop risk: ${WORD[band]}. ${S.panel ? 'Close' : 'Open'} panel`);
+    $('word').textContent = t('words')[band];
+    $('openLbl').textContent = S.panel ? t('closeLbl') : t('openLbl');
+    ind.setAttribute('aria-label', t('indAria')(t('words')[band], S.panel));
     ind.setAttribute('aria-expanded', S.panel);
     $('badge').hidden = !(S.badge && S.tracking);
     const fs = facts();
-    $('bubbleFact').textContent = (sc.bubbleFact ? sc.bubbleFact(S) : fs[0] || 'Something looks off') + '.';
+    $('bubbleFact').textContent = (sc.bubbleFact ? sc.bubbleFact(S) : fs[0] || t('somethingOff')) + '.';
     $('bubble').hidden = !(S.bubble && S.tracking && !S.panel);
 
     $('panel').hidden = !S.panel;
@@ -398,7 +413,7 @@ const App = (() => {
     const show = isUser(nx) && nx.opts && !S.busy;
     box.hidden = !show;
     if (!show) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ch-l">Pick a reply, then press Enter to send it</div>` + nx.opts.map((o, i) =>
+    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div>` + nx.opts.map((o, i) =>
       `<button class="ch" type="button" data-i="${i}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${esc(o.u)}</button>`).join('');
     box.querySelectorAll('.ch').forEach(b => b.onclick = () => {
       S.pick = +b.dataset.i; $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();

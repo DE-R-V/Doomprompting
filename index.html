@@ -9,32 +9,33 @@
 </head>
 <body>
 
-<div class="narrow" role="note">This prototype is made for a computer screen. Please open it on a laptop or desktop.</div>
+<div class="narrow" role="note" data-t="narrow">This prototype is made for a computer screen. Please open it on a laptop or desktop.</div>
 
 <!-- Scenario chooser (shown when the URL has no ?s=) -->
 <div id="chooser" class="chooser" hidden>
-  <h1><span class="doom">Doomprompting</span> prototype</h1>
-  <p>Choose a scenario.</p>
-  <a class="choice" href="#align" data-s="align"><b>Align the buttons</b><span>HTML/CSS layout. The scenario for user tests.</span></a>
-  <a class="choice" href="#export" data-s="export"><b>Export CSV</b><span>Filtered table export. The scenario for the process sequence.</span></a>
+  <div class="langsel" role="group" data-t-aria="language" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="it">Italiano</button></div>
+  <h1 data-t-html="chooserH"><span class="doom">Doomprompting</span> prototype</h1>
+  <p data-t="chooserP">Choose a scenario.</p>
+  <a class="choice" href="#align" data-s="align"><b data-t="alignB">Align the buttons</b><span data-t="alignS">HTML/CSS layout. The scenario for user tests.</span></a>
+  <a class="choice" href="#export" data-s="export"><b data-t="exportB">Export CSV</b><span data-t="exportS">Filtered table export. The scenario for the process sequence.</span></a>
 </div>
 
 <div id="app" class="app" hidden>
   <!-- Left: generic chatbot sidebar -->
   <aside class="nav">
-    <div class="brand">Assistant</div>
-    <button class="newchat" type="button">+ New chat</button>
-    <div class="navlabel">Today</div>
+    <div class="brand" data-t="brand">Assistant</div>
+    <button class="newchat" type="button" data-t="newChat">+ New chat</button>
+    <div class="navlabel" data-t="today">Today</div>
     <ul class="chats">
       <li class="on" id="chatTitle">…</li>
-      <li>Debounce a search input</li>
-      <li>Regex for postcodes</li>
+      <li data-chat="0">Debounce a search input</li>
+      <li data-chat="1">Regex for postcodes</li>
     </ul>
-    <div class="navlabel">Previous 7 days</div>
+    <div class="navlabel" data-t="week">Previous 7 days</div>
     <ul class="chats">
-      <li>Docker compose healthcheck</li>
-      <li>useMemo vs useCallback</li>
-      <li>Rename git branch</li>
+      <li data-chat="2">Docker compose healthcheck</li>
+      <li data-chat="3">useMemo vs useCallback</li>
+      <li data-chat="4">Rename git branch</li>
     </ul>
   </aside>
 
@@ -42,45 +43,45 @@
   <main class="chatcol">
     <header class="chathead">
       <span id="chatHead">…</span>
-      <button id="taskBtn" class="ghost" type="button" aria-haspopup="dialog">Your task</button>
+      <button id="taskBtn" class="ghost" type="button" aria-haspopup="dialog" data-t="taskBtn">Your task</button>
     </header>
     <div id="scroll" class="scroll"><div id="msgs" class="msgs"></div></div>
 
     <div class="composerwrap">
       <div class="composer">
         <div id="bubble" class="bubble" role="status" hidden>
-          <button class="bx" id="bubbleX" type="button" aria-label="Dismiss">×</button>
+          <button class="bx" id="bubbleX" type="button" aria-label="Dismiss" data-t-aria="dismiss">×</button>
           <b id="bubbleFact"></b>
-          <span>Review how the request was understood?</span>
-          <button class="bopen" id="bubbleOpen" type="button">Open</button>
+          <span data-t="bubbleAsk">Review how the request was understood?</span>
+          <button class="bopen" id="bubbleOpen" type="button" data-t="open">Open</button>
         </div>
         <div class="right">
           <div id="choices" class="choices" hidden></div>
-          <div id="lockNote" class="locknote" hidden>Close the panel to keep writing. Your draft is kept.</div>
+          <div id="lockNote" class="locknote" hidden data-t="lockNote">Close the panel to keep writing. Your draft is kept.</div>
           <div class="field">
             <div id="attach" class="attach" hidden>screenshot.png</div>
             <textarea id="input" rows="1" readonly placeholder="Message Assistant"></textarea>
-            <button id="send" class="send" type="button" aria-label="Send" disabled>↑</button>
+            <button id="send" class="send" type="button" aria-label="Send" data-t-aria="send" disabled>↑</button>
           </div>
         </div>
         <button id="ind" class="ind" type="button" aria-controls="panel">
           <span class="liquid"><span id="fill" class="fill"></span></span>
-          <span class="wcol"><span class="lrl">Loop risk</span><span class="openlbl" id="openLbl">Open →</span><span id="word" class="word"></span></span>
+          <span class="wcol"><span class="lrl" data-t="loopRisk">Loop risk</span><span class="openlbl" id="openLbl">Open →</span><span id="word" class="word"></span></span>
           <span id="badge" class="badge" hidden>!</span>
         </button>
       </div>
-      <div class="disclaimer">Assistant can make mistakes. Check important code.</div>
+      <div class="disclaimer" data-t="disclaimer">Assistant can make mistakes. Check important code.</div>
     </div>
   </main>
 
   <!-- Right: the panel (D24, D26) -->
-  <aside id="panel" class="panel" hidden aria-label="How your request was understood"></aside>
+  <aside id="panel" class="panel" hidden aria-label="How your request was understood" data-t-aria="panelAria"></aside>
 </div>
 
 <!-- Task card for the tester -->
 <div id="task" class="modalbg" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Your task">
-    <div class="tlabel">Your task</div>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Your task" data-t-aria="taskBtn">
+    <div class="thead"><div class="tlabel" data-t="taskBtn">Your task</div><div class="langsel" id="taskLang" role="group" data-t-aria="language" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="it">Italiano</button></div></div>
     <div id="taskText"></div>
     <p class="thow" id="taskHow"></p>
     <button id="taskGo" class="primary" type="button">Start</button>
@@ -88,17 +89,20 @@
 </div>
 
 <!-- Image viewer: previews open like real images -->
-<div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Image viewer">
-  <div class="lbbar"><span id="lbName"></span><button id="lbX" class="lbx" type="button" aria-label="Close">×</button></div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-label="Image viewer" data-t-aria="imageViewer">
+  <div class="lbbar"><span id="lbName"></span><button id="lbX" class="lbx" type="button" aria-label="Close" data-t-aria="close">×</button></div>
   <div id="lbImg" class="lbimg"></div>
 </div>
 
 <!-- Facilitator overlay: F2 or ?debug=1 -->
 <div id="debug" class="debug" hidden></div>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="scenarios/export.js"></script>
 <script src="scenarios/align.js"></script>
+<script src="scenarios/export.it.js"></script>
+<script src="scenarios/align.it.js"></script>
 <script>App.boot();</script>
 </body>
 </html>

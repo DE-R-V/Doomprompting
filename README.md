@@ -34,6 +34,10 @@ Each script is a list of turns:
 - `endless` repeats forever after the script ends if the panel is never used: there is no solution without starting again;
 - every alternative in the panel has its own `branch`, the conversation after starting again. "Write your own" uses `ownBranch`; the prototype does not read the free text.
 
+## Design system
+
+All design tokens (colours, type scale, radius, motion) are at the top of `app.css`. Type: 4 sizes (12, 14, 16, 20) and 2 weights. Spacing on a 4 px base. One radius (4 px) plus round. Animations are turned off when the system asks for reduced motion.
+
 ## Scoring
 
 Signals are `'repeat'` (same problem reported again), `'emotion'` (capitals) and `'positive'`.

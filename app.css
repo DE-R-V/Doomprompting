@@ -3,7 +3,7 @@
    Palette: Calma A, dark-theme variant (11 Dec): same hues, lighter so each state keeps >= 3:1 on the page background;
    min CVD distance between the three states 26.2 (Calma A on white: 26.9).
    Type: 4 sizes (12/16, 14/20, 16/24, 20/28), 2 weights (400, 700). Spacing: base 4 (2 only for fine offsets).
-   Radius: 4, plus round. Motion: 120 ms, 250 ms, 800 ms for the indicator fill. */
+   Radius: 4, plus round (the bubble alone: 20, with 8 on the corner towards the indicator). Motion: 120 ms, 250 ms, 800 ms for the indicator fill. */
 :root {
   /* host neutrals */
   --bg:#1A1A1A; --nav:#141414; --surf:#242424; --surf2:#2C2C2C;
@@ -25,6 +25,7 @@
   --t-label:12px; --lh-label:16px; --t-ui:14px; --lh-ui:20px; --t-body:16px; --lh-body:24px; --t-title:20px; --lh-title:28px;
   /* radius, motion */
   --r:4px;
+  --r-bubble:20px; --r-bubble-tip:8px;   /* the bubble only: speech-bubble shape, small corner towards the indicator */
   --fast:120ms; --base:250ms; --slow:800ms;
 }
 * { box-sizing:border-box; }
@@ -130,7 +131,7 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .badge { position:absolute; top:-9px; right:-9px; width:20px; height:20px; border-radius:50%; background:var(--red); color:var(--on-high); border:2px solid var(--bg); font-weight:700; font-size:var(--t-label); display:flex; align-items:center; justify-content:center; }
 
 /* the bubble (D25) */
-.bubble { position:absolute; right:0; bottom:54px; z-index:5; width:320px; background:var(--surf); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:var(--r); padding:12px 16px; font-size:var(--t-ui); line-height:var(--lh-ui); animation:fade var(--base) ease both; }
+.bubble { position:absolute; right:0; bottom:54px; z-index:5; width:320px; background:var(--surf); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:var(--r-bubble) var(--r-bubble) var(--r-bubble-tip) var(--r-bubble); padding:12px 16px; font-size:var(--t-ui); line-height:var(--lh-ui); animation:fade var(--base) ease both; }
 .bubble::after { content:""; position:absolute; right:60px; bottom:-7px; width:12px; height:12px; background:var(--surf); border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg); }
 .bubble b { display:block; font-size:var(--t-body); line-height:var(--lh-body); padding-right:24px; }
 .bx { position:absolute; right:8px; top:4px; border:0; background:none; font-size:20px; line-height:28px; color:var(--muted); }

@@ -613,8 +613,8 @@ const App = (() => {
     $('taskGo').onclick = closeTask;
     $('taskBtn').onclick = () => openTask(true);
     $('task').addEventListener('click', e => { if (e.target.id === 'task' && S.started) closeTask(); });
-    $('ind').onclick = () => S.panel ? closePanel() : openPanel();
-    $('bubbleOpen').onclick = openPanel;
+    $('ind').onclick = () => S.panel ? closePanel() : openPanel('indicator');
+    $('bubbleOpen').onclick = () => openPanel('bubble');
     $('bubbleX').onclick = () => { S.bubble = false; S.dismissedAt = S.score; log('bubble dismissed'); render(); };
     $('send').onclick = send;
     $('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
@@ -771,7 +771,7 @@ const App = (() => {
     if (BAND(S.score) !== 'red') { S.badge = false; S.bubble = false; }
     else if (before < 50 || (S.dismissedAt != null && S.score >= S.dismissedAt + 20)) {
       S.badge = true; S.dismissedAt = null;
-      if (!S.panel) { if (FAST) S.bubble = true; else setTimeout(() => { S.bubble = true; render(); }, 700); }
+      if (!S.panel) { if (FAST) { S.bubble = true; log('bubble shown'); } else setTimeout(() => { S.bubble = true; log('bubble shown'); render(); }, 700); }
     }
     render();
   }
@@ -786,7 +786,7 @@ const App = (() => {
   }
 
   /* ----- panel ----- */
-  function openPanel() { S.panel = true; S.bubble = false; S.badge = false; log('panel opened'); render(); }
+  function openPanel(from) { S.panel = true; S.bubble = false; S.badge = false; log(from ? `panel opened from ${from}` : 'panel opened'); render(); }
   function closePanel() { S.panel = false; log('panel closed'); render(); $('input').focus(); }
 
   function renderPanel() {
@@ -836,14 +836,14 @@ const App = (() => {
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = +b.dataset.i; renderPanel(); });
     const own = $('pOwn');
     if (own) own.oninput = () => { S.own = own.value; $('pGo').disabled = !S.own.trim(); };
-    $('pGo').onclick = () => onOwn ? restart(S.own.trim(), sc.ownBranch) : restart(sc.alternatives[S.tab].plain, sc.alternatives[S.tab].branch);
+    $('pGo').onclick = () => onOwn ? restart(S.own.trim(), sc.ownBranch, `own text "${S.own.trim().slice(0, 200)}"`) : restart(sc.alternatives[S.tab].plain, sc.alternatives[S.tab].branch, `alternative ${S.tab + 1}`);
   }
 
   function doReset() { Object.assign(S, { score:0, emotions:0, extraFacts:[], note:null, badge:false, bubble:false, dismissedAt:null }); log('reset (repeats kept)'); const r = extend(); render(); return r; }
   function doPause() { S.tracking = !S.tracking; S.badge = false; S.bubble = false; log(S.tracking ? 'tracking on' : 'tracking off'); const r = S.tracking ? null : extend(); render(); return r; }
 
   /* ----- restart (D19) ----- */
-  function restart(text, branch) {
+  function restart(text, branch, choice) {
     S.run++;                                   // stops any reply in progress
     document.querySelectorAll('.ma .working').forEach(t => t.parentElement.remove());
     S.panel = false;
@@ -853,7 +853,7 @@ const App = (() => {
     Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
       badge:false, bubble:false, dismissedAt:null, restarted:true, own:'', tab:0,
       understood:`<b>${t('confirmedTask')}:</b> ${esc(text)}`, queue: branch.slice() });
-    log(`restart → score ${S.score}`);
+    log(`restart with ${choice} → score ${S.score}`);
     render(); return advance();
   }
 

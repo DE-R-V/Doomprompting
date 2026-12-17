@@ -218,10 +218,18 @@ const App = (() => {
     }
   }
 
+  /* "Working…" time grows with the amount of work in the reply (text and changed lines): about 1.5 s for a short answer, up to 3 s */
+  function thinkMs(it) {
+    const plain = x => String(x || '').replace(/<[^>]*>/g, '');
+    const lines = (it.diffs || []).flatMap(d => d[2] || []).join('');
+    const n = plain(it.q).length + plain(it.d).length + lines.length;
+    return Math.min(3000, 1300 + n * 4) + Math.random() * 400;
+  }
+
   async function agentSay(item, run) {
     S.busy = true; render();
     const box = addHTML('ma', `<div class="working">${t('working')}</div>`);
-    await sleep(item.wait || 1100 + Math.random() * 500);
+    await sleep(item.wait || thinkMs(item));
     if (run !== S.run) { box.remove(); return false; }
     box.innerHTML = '';
     const tmp = document.createElement('div'); tmp.innerHTML = agentHTML(item);

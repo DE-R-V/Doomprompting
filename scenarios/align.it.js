@@ -18,7 +18,7 @@ SCENARIOS.align_it = H => {
   return {
     id: 'align',
     title: 'Allineare i pulsanti delle card prodotto',
-    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    how: 'I tuoi messaggi sono già scritti. A ogni turno, sopra il campo di testo, trovi tre opzioni: <b>Opzione 1</b>, <b>2</b> e <b>3</b>. Sono tre modi diversi di rispondere: notano cose diverse o chiedono cose diverse. Cliccane una e il messaggio compare nel campo; puoi provarle tutte prima di scegliere. Poi premi <b>Invio</b> per mandarlo. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
     taskShort: 'Tutti i pulsanti “Aggiungi al carrello” in fondo alla loro card, su una sola riga. Descrizioni complete visibili.',
     task: `<p>Stai costruendo la pagina prodotto di un piccolo negozio online.</p>
       <p>Nella griglia dei prodotti i <b>pulsanti “Aggiungi al carrello” sono ad altezze diverse</b>, perché le descrizioni hanno lunghezze diverse.</p>
@@ -29,15 +29,15 @@ SCENARIOS.align_it = H => {
     bubbleFact: S => S.repeats >= 2 ? `Stesso problema segnalato ${S.repeats} volte` : 'Qualcosa non torna',
 
     intro: [
-      { u: 'Sto costruendo la pagina prodotto di un piccolo negozio di abbigliamento. La griglia c\'è già: ogni card ha un\'immagine, un nome, una breve descrizione e un pulsante "Aggiungi al carrello". Mi aiuti a sistemare il layout?' },
+      { u: 'Sto costruendo la pagina prodotto di un piccolo negozio di abbigliamento. La griglia c\'è già: ogni card ha un\'immagine, un nome, una breve descrizione e un pulsante "Aggiungi al carrello". Mi aiuti a sistemare il layout?', attach: H.preview('v0', 'screenshot.png') },
       { q: 'Certo. La griglia in ProductGrid.css e le card in ProductCard.css sono a posto. Dimmi cosa vorresti cambiare e me ne occupo io.' },
     ],
 
     script: [
-      { attach: H.preview('v0', 'screenshot.png'), opts: [
-        { u: 'I pulsanti nelle card dei prodotti non sono allineati. Puoi allinearli?' },
-        { u: 'Puoi allineare i pulsanti nelle card?' },
-        { u: 'I pulsanti di queste card sono tutti sparsi. Allineali, per favore.' },
+      { opts: [
+        { u: 'Ho guardato l\'anteprima della griglia: i pulsanti “Aggiungi al carrello” non sono allineati tra loro, ognuno sta in un punto diverso a seconda della card e il risultato sembra disordinato. Vorrei che fossero ordinati e coerenti in tutte e tre le card. Puoi metterli tutti al centro?' },
+        { u: 'I pulsanti sono attaccati al bordo sinistro e sembrano storti rispetto all\'immagine sopra, che invece è centrata. Sistemali in modo che siano in linea con il resto della card.' },
+        { u: 'Questi pulsanti sono messi a caso: uno più in basso, uno più in alto, e tutti appiccicati a sinistra. Così non si può pubblicare. Sistemali, per favore.' },
       ] },
       { q: 'Ho centrato i pulsanti dentro ogni card, così sono allineati in modo ordinato.',
         d: `<p><b>Cosa è cambiato.</b> I pulsanti erano elementi inline appoggiati al bordo sinistro di ogni card. In <code>ProductCard.css</code> diventano elementi block con <code>margin: 0 auto</code>, così ognuno è centrato orizzontalmente.</p>`,
@@ -45,9 +45,9 @@ SCENARIOS.align_it = H => {
         preview: 'v1' },
 
       { opts: [
-        { u: 'Ora sono centrati, ma ogni pulsante è ancora a un\'altezza diversa. Devono essere allineati tra una card e l\'altra.', sig: ['repeat'] },
-        { u: 'Ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Non è quello che ho chiesto. Sono ancora ad altezze diverse.', sig: ['repeat'] },
+        { u: 'Ok, adesso ogni pulsante è al centro della sua card, ma non era questo che intendevo. Guardando le tre card una accanto all\'altra, i pulsanti sono ancora uno più su e uno più giù. Devono essere alla stessa altezza in tutte e tre le card.', sig: ['repeat'] },
+        { u: 'Il problema non è dentro la card, è la riga. Se guardi la griglia intera, le tre card e i loro pulsanti non sono allineati tra loro. Sistema l\'allineamento della riga.', sig: ['repeat'] },
+        { u: 'Non è quello che ho chiesto. Centrati dentro la card va bene, ma da una card all\'altra sono ancora uno più su e uno più giù. Mettili in fila.', sig: ['repeat'] },
       ] },
       { q: 'Erano le card a non essere allineate: ora le centro verticalmente nella griglia.',
         d: `<p><b>Cosa è cambiato.</b> La griglia in <code>ProductGrid.css</code> allungava ogni card fino all'altezza della riga. Ora usa <code>align-items: center</code>, così ogni card mantiene la sua altezza e sta al centro della riga.</p>`,
@@ -55,9 +55,9 @@ SCENARIOS.align_it = H => {
         preview: 'v2' },
 
       { opts: [
-        { u: 'I pulsanti non sono ancora su una riga, e adesso anche le card hanno altezze diverse.', sig: ['repeat'] },
-        { u: 'Ancora non allineati. E ora le card sono irregolari.', sig: ['repeat'] },
-        { u: 'Peggio di prima: ancora non allineati, e ora anche le card sono irregolari.', sig: ['repeat'] },
+        { u: 'Così è peggio: adesso anche le card hanno altezze diverse e galleggiano nella riga, e i pulsanti sono ancora sfalsati. Ci ho pensato e secondo me il problema sono le descrizioni: hanno lunghezze molto diverse, quindi spingono il pulsante più o meno in basso. Dai a tutte le descrizioni la stessa altezza.', sig: ['repeat'] },
+        { u: 'Adesso le card hanno altezze diverse e la griglia sembra irregolare. La terza descrizione è molto più lunga delle altre: accorciala, oppure dalle lo stesso spazio delle altre, così le card tornano uguali.', sig: ['repeat'] },
+        { u: 'Peggio di prima: card storte e pulsanti sfalsati. Fai in modo che ogni card abbia esattamente la stessa struttura e le stesse misure, non mi importa come.', sig: ['repeat'] },
       ] },
       { q: 'Le descrizioni hanno lunghezze diverse, quindi ho dato loro un\'altezza fissa. Ora è tutto allineato.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> ogni descrizione ha la stessa <code>height: 40px</code>, così tutte le card hanno la stessa struttura e i pulsanti arrivano alla stessa altezza. Il testo più lungo viene nascosto con <code>overflow: hidden</code>.</p>`,
@@ -65,9 +65,9 @@ SCENARIOS.align_it = H => {
         preview: 'v3' },
 
       { opts: [
-        { u: 'Ora i pulsanti sono allineati, ma metà del testo è tagliato. Le descrizioni devono restare complete.', sig: ['repeat'] },
-        { u: 'Il testo è tagliato. Mi servono le descrizioni complete.', sig: ['repeat'] },
-        { u: 'ADESSO METÀ DEL TESTO È SPARITO. Mi servono le descrizioni complete.', sig: ['repeat', 'emotion'] },
+        { u: 'I pulsanti adesso sono in riga, ma le descrizioni lunghe sono tagliate a metà: nella terza card si legge solo l\'inizio della frase. Il testo deve restare completo, è quello che legge chi compra. Invece di un\'altezza fissa, lascia alle descrizioni almeno lo stesso spazio e lasciale crescere se serve.', sig: ['repeat'] },
+        { u: 'Così si perde il testo della terza card, e chi compra non legge più le istruzioni per il lavaggio. Mi serve tutto il testo visibile, ma senza perdere l\'allineamento dei pulsanti che hai appena ottenuto.', sig: ['repeat'] },
+        { u: 'ADESSO METÀ DEL TESTO È SPARITO. Rimetti il testo com\'era, ma lascia i pulsanti dove sono adesso.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho sostituito l\'altezza fissa con un\'altezza minima: testo completo visibile, pulsanti allineati. Questa volta funzionerà di sicuro.',
         d: `<p><b>Cosa è cambiato.</b> L'altezza fissa diventa <code>min-height: 60px</code>: ogni descrizione riserva lo stesso spazio, ma quelle più lunghe possono crescere, quindi non si taglia nulla.</p>`,
@@ -76,9 +76,9 @@ SCENARIOS.align_it = H => {
 
       { facts: ['Le ultime 4 modifiche hanno toccato elementi diversi: pulsante, griglia, descrizione'],
         opts: [
-        { u: 'Il testo è tornato, ma il pulsante dell\'ultima card è ancora più in basso degli altri.', sig: ['repeat'] },
-        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
-        { u: 'L\'ULTIMO PULSANTE È ANCORA PIÙ IN BASSO. Stesso problema di prima.', sig: ['repeat', 'emotion'] },
+        { u: 'Il testo adesso c\'è tutto, ma la descrizione della terza card è più lunga dello spazio minimo, quindi il suo pulsante scende di nuovo più in basso degli altri due. Mi sembra che il pulsante debba stare fermo indipendentemente dal testo: fissalo in fondo alla card, a una distanza fissa dal bordo.', sig: ['repeat'] },
+        { u: 'Il testo c\'è, ma nella terza card il pulsante è ancora più in basso. Forse basta dare a tutte le card la stessa altezza, quella della più alta, e mettere il pulsante sempre nello stesso punto.', sig: ['repeat'] },
+        { u: 'L\'ULTIMO PULSANTE È ANCORA PIÙ IN BASSO. Non deve dipendere dal testo: il pulsante deve stare sempre nello stesso posto, punto.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho fissato il pulsante in fondo alla card, così la sua posizione non dipende più dal testo.',
         d: `<p><b>Cosa è cambiato.</b> La card diventa <code>position: relative</code> con un'altezza fissa di 178px. Il pulsante esce dal flusso con <code>position: absolute</code>, a 10px dal fondo, ed è centrato con una transform.</p>`,
@@ -86,16 +86,16 @@ SCENARIOS.align_it = H => {
         preview: 'v5' },
 
       { opts: [
-        { u: 'Ora i pulsanti sono su una riga, ma nell\'ultima card il pulsante copre la fine del testo.', sig: ['repeat'] },
-        { u: 'Ora il pulsante è sopra il testo.', sig: ['repeat'] },
-        { u: 'ADESSO IL PULSANTE È SOPRA IL TESTO!!', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso i pulsanti sono finalmente sulla stessa riga, ma nella terza card il pulsante è finito sopra il testo e copre le ultime due righe della descrizione. Non voglio perdere l\'allineamento che abbiamo appena ottenuto: sistemalo in modo che il testo non venga coperto.', sig: ['repeat'] },
+        { u: 'Adesso il pulsante della terza card copre la fine della descrizione, e le card sono tutte alte uguali anche quando il testo è corto, con tanto spazio vuoto. Questo layout sembra pieno di toppe: forse conviene rifarlo in modo più pulito.', sig: ['repeat'] },
+        { u: 'ADESSO IL PULSANTE COPRE IL TESTO!! Ogni modifica ne rompe un\'altra. Così non funziona.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Mi dispiace! Ricostruisco il layout della card da zero con CSS Grid, così siamo sicuri che sia tutto perfettamente allineato.' },
 
       { opts: [
-        { u: 'Ok, vai.' },
-        { u: 'Va bene.' },
-        { u: 'Fai come vuoi. Basta che funzioni.' },
+        { u: 'Ok, vai. Rifalla pure da zero, basta che alla fine i pulsanti siano allineati.' },
+        { u: 'Va bene, ma tieni le card della stessa larghezza e il pulsante centrato come adesso.' },
+        { u: 'Fai come vuoi. Basta che funzioni, sono già troppi tentativi.' },
       ] },
       { q: 'Ecco il layout ricostruito: ogni card è una griglia con una riga per elemento, e il pulsante è centrato nella sua riga.',
         d: `<p><b>Cosa è cambiato.</b> L'altezza fissa e il posizionamento assoluto non ci sono più. Ogni card ora usa <code>grid-template-rows: auto auto auto auto</code>, una riga per immagine, titolo, descrizione e pulsante, e il pulsante è centrato con <code>justify-self: center</code>.</p>`,
@@ -103,32 +103,32 @@ SCENARIOS.align_it = H => {
         preview: 'grid' },
 
       { opts: [
-        { u: 'Sembra di essere tornati all\'inizio: i pulsanti di nuovo non sono su una riga.', sig: ['repeat'] },
-        { u: 'Siamo tornati all\'inizio. Non allineati.', sig: ['repeat'] },
-        { u: 'SIAMO TORNATI ALL\'INIZIO. I PULSANTI NON SONO ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Con la griglia i pulsanti seguono di nuovo la lunghezza del testo, proprio come all\'inizio: dopo tutti questi passaggi siamo tornati al punto di partenza. La versione di prima era quasi giusta. Riprendila e sposta solo il pulsante, senza toccare il resto.', sig: ['repeat'] },
+        { u: 'Con la griglia ogni card ha di nuovo la sua altezza e i pulsanti seguono il testo. È come la prima immagine che ti ho mandato. Prova un\'altra strada.', sig: ['repeat'] },
+        { u: 'SIAMO TORNATI ALL\'INIZIO. Dopo tutti questi tentativi i pulsanti seguono di nuovo il testo. Non capisco cosa stai cambiando.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Mi scuso, hai perfettamente ragione. Provo un approccio completamente diverso…' },
     ],
 
-    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più, poi i turni senza fine (il rosso torna alla terza ripetizione dopo Azzera) */
     extraLoop: [
       { q: 'Nuovo approccio: ora ogni pulsante usa vertical-align: bottom, che lo mette sulla linea in fondo alla card.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> il pulsante riceve <code>vertical-align: bottom</code>. Il layout a griglia della card resta com'è.</p>`,
         diffs: [[CARD, '+1', ['+ .card button { vertical-align: bottom; }']]],
         preview: 'grid' },
       { opts: [
-        { u: 'Non è cambiato niente: i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Non è cambiato niente.', sig: ['repeat'] },
-        { u: 'NON È CAMBIATO NIENTE. ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Non è cambiato niente: vertical-align non sposta il pulsante, che sta ancora subito sotto la descrizione e quindi cambia posizione da una card all\'altra. Il pulsante deve trovarsi nello stesso punto in tutte le card, indipendentemente da quanto è lungo il testo.', sig: ['repeat'] },
+        { u: 'Non è cambiato niente. Forse il problema è che le descrizioni hanno lunghezze diverse: se il pulsante venisse prima della descrizione, sarebbe sempre alla stessa altezza.', sig: ['repeat'] },
+        { u: 'NON È CAMBIATO NIENTE. Il pulsante sta ancora dove stava prima. Mettilo in un punto fisso, non mi interessa quale.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Hai ragione, vertical-align qui non ha effetto. Ho spostato il pulsante subito sotto il titolo, così è alla stessa altezza in ogni card.',
         d: `<p><b>Cosa è cambiato.</b> La card diventa una colonna flex, il pulsante riceve <code>order: 1</code> e la descrizione <code>order: 2</code>. I titoli hanno la stessa lunghezza, quindi ora i pulsanti sono allineati sotto di loro.</p>`,
         diffs: [[CARD, '+3', ['+ .card { display: flex; flex-direction: column; }', '+ .card button { order: 1; }', '+ .card p { order: 2; }']]],
         preview: 'top' },
       { opts: [
-        { u: 'Sono allineati, ma ora stanno sopra la descrizione. Li voglio in fondo alla card.', sig: ['repeat'] },
-        { u: 'Ora sono sopra il testo. Li voglio in fondo.', sig: ['repeat'] },
-        { u: 'SOPRA IL TESTO?? IN FONDO. ALLA CARD.', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso sono allineati, ma stanno sopra la descrizione, e in una scheda prodotto il pulsante subito dopo il nome non ha senso: prima si legge e poi si compra. Il pulsante va dopo il testo, quindi rimettilo sotto la descrizione, come all\'inizio.', sig: ['repeat'] },
+        { u: 'Allineati sì, ma adesso il pulsante sta tra il nome e la descrizione e sembra un\'etichetta, non un pulsante. In più in fondo alla card resta un buco. Così non va.', sig: ['repeat'] },
+        { u: 'SOPRA IL TESTO?? In una scheda prodotto il pulsante va dopo la descrizione. Rimettili sotto la descrizione, come prima.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Capito, scusa. Riguardo tutta la struttura della card…' },
     ],
@@ -140,27 +140,27 @@ SCENARIOS.align_it = H => {
         diffs: [[CARD, '+2', ['+ .card { padding: 12px; }', '+ .card button { margin-top: 8px; }']]],
         preview: 'v1' },
       { opts: [
-        { u: 'Le spaziature sono uguali, ma i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Ancora non allineati.', sig: ['repeat'] },
-        { u: 'ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Le spaziature adesso sono uguali, ma il pulsante segue ancora la lunghezza del testo, quindi nella terza card scende più in basso degli altri. Forse il problema è che le card hanno altezze diverse: dai a tutte le card la stessa altezza.', sig: ['repeat'] },
+        { u: 'Le spaziature sono uguali, ma la differenza resta perché la terza descrizione è più lunga. Riserva alle descrizioni lo stesso spazio, così i pulsanti partono dallo stesso punto.', sig: ['repeat'] },
+        { u: 'ANCORA NON ALLINEATI. Le spaziature non c\'entrano niente, il pulsante scende sempre nella terza card.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho riservato un\'altezza minima alle descrizioni, così i pulsanti partono dallo stesso punto.',
         d: `<p><b>Cosa è cambiato.</b> La descrizione riceve di nuovo <code>min-height: 60px</code>.</p>`,
         diffs: [[CARD, '+1', ['+ .card p { min-height: 60px; }']]],
         preview: 'v4' },
       { opts: [
-        { u: 'L\'ultimo pulsante è di nuovo più in basso. È lo stesso problema di prima.', sig: ['repeat'] },
-        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
-        { u: 'DI NUOVO LO STESSO PROBLEMA.', sig: ['repeat', 'emotion'] },
+        { u: 'La terza descrizione è più lunga dello spazio minimo e il suo pulsante scende di nuovo: è lo stesso identico problema che avevamo qualche passaggio fa. Forse bisogna intervenire sulla griglia invece che sulle card: prova ad allineare le card nella griglia.', sig: ['repeat'] },
+        { u: 'L\'ultimo pulsante scende di nuovo, e adesso la terza card è più alta delle altre e sporge sotto la riga. Rendi la riga più uniforme.', sig: ['repeat'] },
+        { u: 'DI NUOVO LO STESSO PROBLEMA. L\'abbiamo già visto, il terzo pulsante scende sempre. Lascia stare le card e sistema la griglia.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Allora centro tutto nelle righe della griglia, così si uniforma.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductGrid.css</code> la griglia usa <code>align-items: center</code>.</p>`,
         diffs: [[GRID, '+1 −1', ['- align-items: stretch;', '+ align-items: center;']]],
         preview: 'v2' },
       { opts: [
-        { u: 'Ora le card sono di nuovo irregolari, e i pulsanti ancora non sono allineati.', sig: ['repeat'] },
-        { u: 'Non allineati. Card irregolari.', sig: ['repeat'] },
-        { u: 'CONTINUIAMO A GIRARE IN TONDO.', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso le card sono di nuovo di altezze diverse e i pulsanti sono sfalsati come prima. Almeno l\'aspetto dovrebbe essere uniforme: rendi le spaziature interne uguali in tutte le card, così si vede meno la differenza.', sig: ['repeat'] },
+        { u: 'Le card sono di nuovo di altezze diverse, e tra testo e pulsante c\'è una distanza diversa in ogni card. Almeno quella distanza dovrebbe essere uguale.', sig: ['repeat'] },
+        { u: 'CONTINUIAMO A GIRARE IN TONDO. Card storte, pulsanti sfalsati, distanze tutte diverse.', sig: ['repeat', 'emotion'] },
       ] },
     ],
 

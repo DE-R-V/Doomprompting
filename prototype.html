@@ -23,6 +23,7 @@
   --empty:#8A8A8A; --blue:#5D8DB6; --amber:#C7A56B; --red:#9B5746; --red-text:#C27560;
   --state-hover-bg:#202020;   /* indicator hover/open: keeps state text >= 4.5:1 */
   --on-high:#FFFFFF;
+  --red-tint-bg:#2E2220;   /* the bubble at High (after the tests, 19 Dec) */
   /* action (same blue as the Low state) */
   --action-hover:#76A0C4; --on-blue:#0E1A24;
   --action-tint:rgba(93,141,182,.08); --action-hover-tint:rgba(93,141,182,.16); --action-tint-strong:#1E2A35;
@@ -113,7 +114,7 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .right { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .field { position:relative; border:1px solid var(--line-strong); border-radius:var(--r); padding:8px 48px 8px 16px; min-height:44px; background:var(--surf); }
 .field:focus-within { border-color:var(--blue); }
-.field textarea { display:block; width:100%; border:0; outline:0; resize:none; font:inherit; background:transparent; color:var(--ink); min-height:24px; max-height:120px; overflow-y:auto; }
+.field textarea { display:block; width:100%; border:0; outline:0; resize:none; font:inherit; background:transparent; color:var(--ink); min-height:24px; max-height:168px; overflow-y:auto; }
 .field.locked { background:var(--bg); border-style:dashed; }
 .field.locked textarea { color:var(--disabled-fg); }
 .attach { display:inline-block; font-size:var(--t-label); line-height:var(--lh-label); border:1px solid var(--line); border-radius:var(--r); padding:2px 8px; margin-bottom:4px; color:var(--muted); }
@@ -137,10 +138,18 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .word { font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .openlbl { justify-self:end; color:var(--blue); font-weight:700; }
 .badge { position:absolute; top:-9px; right:-9px; width:20px; height:20px; border-radius:50%; background:var(--red); color:var(--on-high); border:2px solid var(--bg); font-weight:700; font-size:var(--t-label); display:flex; align-items:center; justify-content:center; }
+/* after the tests (19 Dec): the "!" appears already at Medium, in the state colour, with one pulse of the indicator */
+.ind[data-band=amber] .badge { background:var(--amber); color:var(--bg); }
+@keyframes nudge { 0% { transform:scale(1); } 35% { transform:scale(1.06); } 100% { transform:scale(1); } }
+@keyframes pop { 0% { transform:scale(0); } 60% { transform:scale(1.2); } 100% { transform:scale(1); } }
+.ind.nudge { animation:nudge 600ms ease-out 1; }
+.ind.nudge .badge { animation:pop 400ms ease-out 1; }
 
 /* the bubble (D25) */
-.bubble { position:absolute; right:0; bottom:54px; z-index:5; width:320px; background:var(--surf); border:1.5px solid var(--line); border-right-color:var(--red); border-radius:var(--r-bubble) var(--r-bubble) var(--r-bubble-tip) var(--r-bubble); padding:12px 16px; font-size:var(--t-ui); line-height:var(--lh-ui); animation:fade var(--base) ease both; }
-.bubble b { display:block; font-size:var(--t-body); line-height:var(--lh-body); padding-right:24px; }
+/* after the tests (19 Dec): red tint, red border and the same "!" as the indicator, so it is not missed next to it */
+.bubble { position:absolute; right:0; bottom:54px; z-index:5; width:360px; background:var(--red-tint-bg); border:1.5px solid var(--red); border-radius:var(--r-bubble) var(--r-bubble) var(--r-bubble-tip) var(--r-bubble); padding:12px 16px 12px 48px; font-size:var(--t-ui); line-height:var(--lh-ui); animation:fade var(--base) ease both; }
+.bubble::before { content:"!"; position:absolute; left:14px; top:14px; width:22px; height:22px; border-radius:50%; background:var(--red); color:var(--on-high); font-weight:700; font-size:var(--t-label); display:flex; align-items:center; justify-content:center; }
+.bubble b { display:block; font-size:var(--t-body); line-height:var(--lh-body); padding-right:24px; color:var(--red-text); }
 .bx { position:absolute; right:8px; top:4px; border:0; background:none; font-size:20px; line-height:28px; color:var(--muted); }
 .bopen { display:block; margin:8px 0 0 auto; border:0; background:var(--blue); color:var(--on-blue); border-radius:var(--r); padding:4px 12px; font-weight:700; font-size:var(--t-ui); line-height:var(--lh-ui); }
 
@@ -160,11 +169,15 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .abouth span { text-decoration:underline; text-underline-offset:3px; }
 .about { background:var(--surf); border-radius:var(--r); padding:12px 16px; color:var(--ink-2); }
 .sec { font-size:var(--t-body); line-height:var(--lh-body); font-weight:700; color:var(--ink); }
+/* after the tests (19 Dec): coloured titles and one line saying what the section is for */
+.sec.t-understood { color:var(--amber); } .sec.t-rewrite { color:var(--blue); }
+.expl { color:var(--ink-2); margin-top:-8px; }
 .box { background:var(--surf); border-radius:var(--r); padding:12px 16px; }
 .box mark, .alt mark { background:none; color:inherit; border-bottom:2px solid var(--amber); font-weight:700; }
 .sig { list-style:none; margin:0; padding:0; } .sig li + li { margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
 .nothing { color:var(--muted); font-style:italic; }
-.btns { display:flex; gap:8px; flex-wrap:wrap; }
+.btns { display:flex; flex-direction:column; gap:12px; }
+.btnrow { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
 .btn { border:1px solid var(--amber); color:var(--amber); background:none; border-radius:var(--r); padding:8px 12px; font-size:var(--t-ui); line-height:var(--lh-ui); font-weight:700; }
 .btn.stop { border-color:var(--blue); color:var(--blue); }
 .btn:disabled { border-color:var(--disabled-bg); color:var(--disabled-fg); cursor:default; }
@@ -177,6 +190,8 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .primary { align-self:flex-end; border:0; background:var(--blue); color:var(--on-blue); border-radius:var(--r); padding:8px 16px; font-weight:700; font-size:var(--t-ui); line-height:var(--lh-ui); }
 .primary:disabled { background:var(--disabled-bg); color:var(--disabled-fg); cursor:default; }
 .muted { color:var(--muted); font-size:var(--t-label); line-height:var(--lh-label); }
+.actions { display:flex; justify-content:flex-end; gap:8px; }
+.secondary { border:1px solid var(--blue); background:none; color:var(--blue); border-radius:var(--r); padding:8px 16px; font-weight:700; font-size:var(--t-ui); line-height:var(--lh-ui); }
 
 /* task card (test scaffolding) */
 .modalbg { position:fixed; inset:0; background:var(--scrim); display:flex; align-items:center; justify-content:center; z-index:20; }
@@ -198,7 +213,9 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 .lbimg .stage { padding:0; background:none; }
 
 
-/* reply choices (test scaffolding): three tones, same request */
+/* reply choices (test scaffolding): three tones, same request. Since 20 Dec only "Option 1, 2, 3": the message appears in the field */
+.chrow { display:flex; gap:8px; }
+.chrow .ch { flex:1; text-align:center; }
 .choices { display:flex; flex-direction:column; align-items:stretch; gap:8px; max-width:calc(100% - 150px); background:var(--surf); border:1px solid var(--line-strong); border-radius:var(--r); padding:12px; }
 .ch-l { font-size:var(--t-ui); line-height:var(--lh-ui); font-weight:700; color:var(--ink); }
 .ch { text-align:left; border:1px solid var(--line-strong); background:var(--surf2); color:var(--ink); border-radius:var(--r); padding:8px 12px; font-size:var(--t-ui); line-height:var(--lh-ui); }
@@ -212,11 +229,11 @@ code { background:var(--surf2); padding:0 4px; border-radius:var(--r); }
 button, .choice, .attach { transition:background-color var(--fast), color var(--fast), border-color var(--fast); }
 :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 
-/* outlined: Reset (amber), Pause, Your task (blue) */
+/* outlined: Reset (amber), Pause, Your task, Edit (blue) */
 .btn:hover:not(:disabled) { background:var(--medium-hover-tint); }
 .btn:active:not(:disabled) { background:var(--amber); color:var(--bg); }
-.btn.stop:hover:not(:disabled), .ghost:hover { background:var(--action-hover-tint); }
-.btn.stop:active:not(:disabled), .ghost:active { background:var(--blue); color:var(--bg); }
+.btn.stop:hover:not(:disabled), .ghost:hover, .secondary:hover { background:var(--action-hover-tint); }
+.btn.stop:active:not(:disabled), .ghost:active, .secondary:active { background:var(--blue); color:var(--bg); }
 
 /* filled blue: Start again, Start, Open in the bubble, Send */
 .primary:hover:not(:disabled), .bopen:hover, .send:hover:not(:disabled) { background:var(--action-hover); }
@@ -323,7 +340,7 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
         <div id="bubble" class="bubble" role="status" hidden>
           <button class="bx" id="bubbleX" type="button" aria-label="Dismiss" data-t-aria="dismiss">×</button>
           <b id="bubbleFact"></b>
-          <span data-t="bubbleAsk">Review how the request was understood?</span>
+          <span data-t="bubbleAsk">Want to see what the assistant understands?</span>
           <button class="bopen" id="bubbleOpen" type="button" data-t="open">Open</button>
         </div>
         <div class="right">
@@ -346,7 +363,7 @@ body.present #choices, body.present #debug, body.present #taskBtn { display:none
   </main>
 
   <!-- Right: the panel (D24, D26) -->
-  <aside id="panel" class="panel" hidden aria-label="How your request was understood" data-t-aria="panelAria"></aside>
+  <aside id="panel" class="panel" hidden aria-label="What the assistant understands" data-t-aria="panelAria"></aside>
 </div>
 
 <!-- Task card for the tester -->
@@ -381,16 +398,17 @@ window.I18N = {
     exportB: 'Export CSV', exportS: 'Filtered table export. The scenario for the process sequence.',
     brand: 'Assistant', newChat: '+ New chat', today: 'Today', week: 'Previous 7 days',
     chats: ['Debounce a search input', 'Regex for postcodes', 'Docker compose healthcheck', 'useMemo vs useCallback', 'Rename git branch'],
-    taskBtn: 'Your task', dismiss: 'Dismiss', bubbleAsk: 'Review how the request was understood?', open: 'Open',
+    taskBtn: 'Your task', dismiss: 'Dismiss', bubbleAsk: 'Want to see what the assistant understands?', open: 'Open',
     lockNote: 'Close the panel to keep writing. Your draft is kept.',
     send: 'Send', loopRisk: 'Loop risk', disclaimer: 'Assistant can make mistakes. Check important code.',
-    panelAria: 'How your request was understood', imageViewer: 'Image viewer', close: 'Close', language: 'Language',
+    panelAria: 'What the assistant understands', imageViewer: 'Image viewer', close: 'Close', language: 'Language',
     /* dynamic */
     words: { empty: 'None', blue: 'Low', amber: 'Medium', red: 'High', off: 'Paused' },
     openLbl: 'Open →', closeLbl: '← Close',
     indAria: (w, open) => `Loop risk: ${w}. ${open ? 'Close' : 'Open'} panel`,
-    phMessage: 'Message Assistant', phPick: 'Pick a reply above', phEnd: 'End of the scripted conversation.',
-    pickLabel: 'Pick a reply, then press Enter to send it',
+    phMessage: 'Message Assistant', phPick: 'Pick an option above', phEnd: 'End of the scripted conversation.',
+    pickLabel: 'Pick an option: the message appears in the box below. Press Enter to send it.',
+    option: n => `Option ${n}`,
     start: 'Start', backToChat: 'Back to the chat',
     how: 'The messages are already written: read each one and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
     working: 'Working…', detailsChanges: 'Details and changes', details: 'Details', changes: 'Changes',
@@ -403,14 +421,21 @@ window.I18N = {
     addToCart: 'Add to cart', cardWidth: 150,
     capitals: n => `${n} message${n > 1 ? 's' : ''} in capitals`,
     somethingOff: 'Something looks off',
-    understoodH: 'Your request as understood', closePanel: 'Close panel',
-    goingH: 'How it\'s going', paused: 'The indicator is paused for this chat.', nothing: 'Nothing to report.',
-    reset: 'Reset indicator', nothingToReset: 'Nothing to reset', pause: 'Pause the indicator', resume: 'Resume the indicator',
-    notWantedH: 'Not what you wanted?', writeOwn: 'Write your own', ownPh: 'Describe what you need, as precisely as you can…',
-    goOwn: 'Start again with my description', goAlt: 'Start again with this',
-    keepsCode: 'Starting again keeps your current code. You can say otherwise in the chat.',
+    understoodH: 'What the assistant understands', closePanel: 'Close panel',
+    understoodExpl: 'What the assistant thinks you want. Check the underlined parts: if they are wrong, rewrite the request below.',
+    understoodExplDone: 'The request the assistant started again from.',
+    goingH: 'How it\'s going', goingExpl: 'What the indicator has noticed in this chat. It rises when the same problem comes back several times.',
+    paused: 'The indicator is paused for this chat.', nothing: 'Nothing to report.',
+    reset: 'Not a loop: reset', resetExpl: 'The indicator goes back to zero. The chat and the alternatives stay.', resetExplNoAlts: 'The indicator goes back to zero. The chat stays as it is.',
+    nothingToReset: 'Nothing to reset', pause: 'Pause the indicator', resume: 'Resume the indicator',
+    pauseExpl: 'It stops watching this chat.', resumeExpl: 'It starts watching this chat again.',
+    rewriteH: 'Rewrite the request and start again',
+    rewriteExpl: 'The assistant starts again from a new description of what you want. Use an alternative, edit it or write your own. The code so far stays.',
+    rewriteExplOwn: 'The assistant starts again from a new description of what you want. The code so far stays.',
+    writeOwn: 'Write your own', ownPh: 'Describe what you need, as precisely as you can…',
+    edit: 'Edit', goOwn: 'Start again from here', goAlt: 'Start again with this',
     aboutH: 'About this panel',
-    about: 'The indicator next to the message box watches the <b>conversation</b>: results reported again, changes to the same code, messages in capitals. Here you can check how your request was understood and correct it. Closing this panel changes nothing.',
+    about: 'The indicator next to the message box watches the <b>conversation</b>: results reported again, changes to the same code, messages in capitals. Here you can see what the assistant understands and rewrite the request. Closing this panel changes nothing.',
     restartedHere: 'Restarted here', confirmedTask: 'Confirmed task', startingFrom: 'Starting from: current code',
     restartedNote: 'Restarted with a confirmed task',
   },
@@ -422,15 +447,16 @@ window.I18N = {
     exportB: 'Export CSV', exportS: 'Export di una tabella filtrata. Lo scenario per la sequenza del processo.',
     brand: 'Assistente', newChat: '+ Nuova chat', today: 'Oggi', week: 'Ultimi 7 giorni',
     chats: ['Debounce di un campo di ricerca', 'Regex per i CAP', 'Healthcheck in Docker Compose', 'useMemo o useCallback', 'Rinominare un branch git'],
-    taskBtn: 'Il tuo compito', dismiss: 'Chiudi', bubbleAsk: 'Vuoi rivedere come è stata capita la richiesta?', open: 'Apri',
+    taskBtn: 'Il tuo compito', dismiss: 'Chiudi', bubbleAsk: 'Vuoi vedere cosa sta capendo l\'assistente?', open: 'Apri',
     lockNote: 'Chiudi il pannello per continuare a scrivere. La bozza resta.',
     send: 'Invia', loopRisk: 'Rischio loop', disclaimer: 'L\'assistente può sbagliare. Controlla il codice importante.',
-    panelAria: 'Come è stata capita la tua richiesta', imageViewer: 'Visualizzatore di immagini', close: 'Chiudi', language: 'Lingua',
+    panelAria: 'Cosa sta capendo l\'assistente', imageViewer: 'Visualizzatore di immagini', close: 'Chiudi', language: 'Lingua',
     words: { empty: 'Nessuno', blue: 'Basso', amber: 'Medio', red: 'Alto', off: 'In pausa' },
     openLbl: 'Apri →', closeLbl: '← Chiudi',
     indAria: (w, open) => `Rischio loop: ${w}. ${open ? 'Chiudi' : 'Apri'} il pannello`,
-    phMessage: 'Scrivi all\'assistente', phPick: 'Scegli una risposta qui sopra', phEnd: 'Fine della conversazione preparata.',
-    pickLabel: 'Scegli una risposta, poi premi Invio per mandarla',
+    phMessage: 'Scrivi all\'assistente', phPick: 'Scegli un\'opzione qui sopra', phEnd: 'Fine della conversazione preparata.',
+    pickLabel: 'Scegli un\'opzione: il messaggio compare nel campo qui sotto. Premi Invio per mandarlo.',
+    option: n => `Opzione ${n}`,
     start: 'Inizia', backToChat: 'Torna alla chat',
     how: 'I messaggi sono già scritti: leggili uno alla volta e premi <b>Invio</b> per mandarli. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
     working: 'Ci sto lavorando…', detailsChanges: 'Dettagli e modifiche', details: 'Dettagli', changes: 'Modifiche',
@@ -443,14 +469,21 @@ window.I18N = {
     addToCart: 'Aggiungi al carrello', cardWidth: 170,
     capitals: n => `${n} ${n > 1 ? 'messaggi' : 'messaggio'} in maiuscolo`,
     somethingOff: 'Qualcosa non torna',
-    understoodH: 'La tua richiesta, come è stata capita', closePanel: 'Chiudi il pannello',
-    goingH: 'Come sta andando', paused: 'L\'indicatore è in pausa per questa chat.', nothing: 'Niente da segnalare.',
-    reset: 'Azzera l\'indicatore', nothingToReset: 'Niente da azzerare', pause: 'Metti in pausa l\'indicatore', resume: 'Riattiva l\'indicatore',
-    notWantedH: 'Non è quello che volevi?', writeOwn: 'Scrivi la tua', ownPh: 'Descrivi cosa ti serve, nel modo più preciso possibile…',
-    goOwn: 'Riparti dalla mia descrizione', goAlt: 'Riparti da questa',
-    keepsCode: 'Ripartendo, il codice attuale resta com\'è. Se vuoi altro, scrivilo in chat.',
+    understoodH: 'Cosa sta capendo l\'assistente', closePanel: 'Chiudi il pannello',
+    understoodExpl: 'Quello che l\'assistente pensa tu voglia. Controlla le parti sottolineate: se non sono giuste, riscrivi la richiesta qui sotto.',
+    understoodExplDone: 'La richiesta da cui l\'assistente è ripartito.',
+    goingH: 'Come sta andando', goingExpl: 'Cosa ha notato l\'indicatore in questa chat. Sale quando lo stesso problema torna più volte.',
+    paused: 'L\'indicatore è in pausa per questa chat.', nothing: 'Niente da segnalare.',
+    reset: 'Non è un loop: azzera', resetExpl: 'L\'indicatore torna a zero. La chat e le alternative restano.', resetExplNoAlts: 'L\'indicatore torna a zero. La chat resta com\'è.',
+    nothingToReset: 'Niente da azzerare', pause: 'Metti in pausa l\'indicatore', resume: 'Riattiva l\'indicatore',
+    pauseExpl: 'Smette di osservare questa chat.', resumeExpl: 'Riprende a osservare questa chat.',
+    rewriteH: 'Riscrivi la richiesta e riparti',
+    rewriteExpl: 'L\'assistente riparte da una descrizione nuova di quello che vuoi. Usa un\'alternativa, modificala o scrivi la tua. Il codice fatto finora resta.',
+    rewriteExplOwn: 'L\'assistente riparte da una descrizione nuova di quello che vuoi. Il codice fatto finora resta.',
+    writeOwn: 'Scrivi la tua', ownPh: 'Descrivi cosa ti serve, nel modo più preciso possibile…',
+    edit: 'Modifica', goOwn: 'Riparti da qui', goAlt: 'Riparti da questa',
     aboutH: 'Informazioni su questo pannello',
-    about: 'L\'indicatore accanto al campo di testo osserva la <b>conversazione</b>: risultati segnalati di nuovo, modifiche allo stesso codice, messaggi in maiuscolo. Qui puoi controllare come è stata capita la tua richiesta e correggerla. Chiudere questo pannello non cambia nulla.',
+    about: 'L\'indicatore accanto al campo di testo osserva la <b>conversazione</b>: risultati segnalati di nuovo, modifiche allo stesso codice, messaggi in maiuscolo. Qui puoi vedere cosa sta capendo l\'assistente e riscrivere la richiesta. Chiudere questo pannello non cambia nulla.',
     restartedHere: 'Ripartito da qui', confirmedTask: 'Compito confermato', startingFrom: 'Si parte da: il codice attuale',
     restartedNote: 'Ripartito con un compito confermato',
   },
@@ -514,14 +547,16 @@ const App = (() => {
   const $ = id => document.getElementById(id);
   let FAST = false, PRESENT = false;   /* presentation mode: jump to a state instantly, no test scaffolding */
   const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
-  const BAND = s => s === 0 ? 'empty' : s < 30 ? 'blue' : s < 50 ? 'amber' : 'red';
+  /* bands after the tests (19 Dec): Medium from 20, High from 50, so a calm user reaches Medium at the 2nd repeat and High at the 3rd */
+  const BAND = s => s === 0 ? 'empty' : s < 20 ? 'blue' : s < 50 ? 'amber' : 'red';
+  const RANK = { empty:0, blue:1, amber:2, red:3, off:0 };
   const FILL = s => s === 0 ? 0 : Math.min(94, 14 + s * 0.85);
 
   let sc, S;
 
   function fresh() {
-    return { queue: sc.script.slice(), pick:null, extended:false, score:0, repeats:0, emotions:0, positives:0, extraFacts:[],
-      note:null, tracking:true, panel:false, about:true, badge:false, bubble:false, dismissedAt:null,
+    return { queue: sc.script.slice(), pick:null, extended:false, score:0, sent:0, repeats:0, streak:0, emotions:0, positives:0, extraFacts:[],
+      note:null, tracking:true, panel:false, about:false, badge:false, bubble:false, dismissedAt:null,
       understood: sc.understood, restarted:false, tab:0, own:'', run:0, busy:false, log:[] };
   }
 
@@ -546,7 +581,7 @@ const App = (() => {
      Steps, run instantly in order:
        0 1 2    pick that reply and send it (a turn without replies is sent as written)
        d0 d1 d2 put that reply in the message box without sending it
-       panel close x (dismiss bubble) t0 t1 t2 (panel tab) go (start again) reset pause about
+       panel close x (dismiss bubble) t0 t1 t2 (panel tab) edit (copy the alternative into "Write your own") go (start again) reset pause about
        more (open the last agent details) img (open the last preview large) task (show the task window) up (scroll to top)
      own=… fills "Write your own". */
   async function play(steps) {
@@ -560,6 +595,7 @@ const App = (() => {
       else if (st === 'panel') openPanel();
       else if (st === 'close') closePanel();
       else if (st === 'x') $('bubbleX').click();
+      else if (st === 'edit') { if ($('pEdit')) $('pEdit').click(); }
       else if (st === 'go') await $('pGo').onclick();
       else if (st === 'reset') await doReset();
       else if (st === 'pause') await doPause();
@@ -614,6 +650,7 @@ const App = (() => {
     $('taskBtn').onclick = () => openTask(true);
     $('task').addEventListener('click', e => { if (e.target.id === 'task' && S.started) closeTask(); });
     $('ind').onclick = () => S.panel ? closePanel() : openPanel('indicator');
+    $('ind').addEventListener('animationend', e => { if (e.target === $('ind')) $('ind').classList.remove('nudge'); });
     $('bubbleOpen').onclick = () => openPanel('bubble');
     $('bubbleX').onclick = () => { S.bubble = false; S.dismissedAt = S.score; log('bubble dismissed'); render(); };
     $('send').onclick = send;
@@ -661,13 +698,14 @@ const App = (() => {
   function fit() { const t = $('input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
   function scrollDown() { const s = $('scroll'); s.scrollTop = s.scrollHeight; }
 
-  /* Level 0: quick explanation first; details and code changes on demand */
+  /* Level 0: quick explanation first; details and code changes on demand.
+     The preview comes after "Details and changes" (20 Dec), so the button sits right under the text it belongs to. */
   function agentHTML(it) {
     let h = `<p class="quick">${it.q}</p>`;
-    if (it.preview) h += H.preview(it.preview);
     if (it.result) h += H.result(it.result);
     const diffs = (it.diffs || []).map(([f, st, l]) => H.diff(f, st, l)).join('');
     if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? t('detailsChanges') : t('details')} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">${t('changes')}</div>${diffs}` : ''}</div>`;
+    if (it.preview) h += H.preview(it.preview);
     return h;
   }
 
@@ -682,7 +720,7 @@ const App = (() => {
   /* opening exchange, already sent and answered: sets the context, not scored */
   function intro() {
     for (const it of sc.intro || []) {
-      if (it.u != null) addHTML('mu', esc(it.u));
+      if (it.u != null) addHTML('mu', esc(it.u) + (it.attach ? `<div class="shot">${it.attach}</div>` : ''));   /* the opening message can carry the screenshot, so the problem is visible from the start */
       else wireMore(addHTML('ma', agentHTML(it)));
     }
   }
@@ -725,6 +763,9 @@ const App = (() => {
     S.busy = false;
     const next = S.queue[0];
     S.pick = null;
+    /* the three replies come in a new random order at each turn (20 Dec), so "Option 1" is not always the calmest.
+       Presentation mode keeps the written order, so screenshots are repeatable. */
+    S.order = next && next.opts ? shuffle(next.opts.map((o, i) => i)) : null;
     $('input').value = next && !next.opts ? next.u : '';
     fit();
     $('input').placeholder = !next ? (PRESENT ? t('phMessage') : t('phEnd')) : next.opts && !PRESENT ? t('phPick') : t('phMessage');
@@ -738,13 +779,19 @@ const App = (() => {
     if (!isUser(next) || S.busy || S.panel) return;
     if (next.opts && S.pick == null) return;
     const said = next.opts ? next.opts[S.pick] : next;
-    if (next.opts) log(`picked reply ${S.pick + 1}`);
-    S.queue.shift(); S.pick = null;
+    if (next.opts) log(`picked reply ${S.pick + 1} (shown as option ${S.order.indexOf(S.pick) + 1})`);
+    S.queue.shift(); S.pick = null; S.sent++;
     addHTML('mu', esc(said.u) + (next.attach ? `<div class="shot">${next.attach}</div>` : ''));
     $('input').value = ''; $('attach').hidden = true; fit();
     if (next.facts) S.extraFacts = next.facts;
     score(said.sig || []);
     return advance();
+  }
+
+  function shuffle(a) {
+    if (FAST) return a;
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
   }
 
   function isUser(t) { return !!t && (t.u != null || !!t.opts); }
@@ -756,24 +803,41 @@ const App = (() => {
     if (!S.busy && S.queue[0] && S.queue[0].q != null) return advance();
   }
 
-  /* ----- scoring (D23) ----- */
+  /* ----- scoring (D23, weights changed after the tests on 19 Dec) -----
+     repeat: the first report is normal (+0), then +10 × n, counted since the last reset or restart
+     (S.repeats keeps the whole count for the facts). Emotion +25. Second positive in a row −10. */
   function score(sig) {
     if (!S.tracking) return;
     const before = S.score; let d = 0;
     for (const s of sig) {
-      if (s === 'repeat') { S.repeats++; const add = S.repeats < 2 ? 0 : 5 * S.repeats; d += add; log(`repeat #${S.repeats} +${add}`); }
+      if (s === 'repeat') { S.repeats++; S.streak++; const add = S.streak < 2 ? 0 : 10 * S.streak; d += add; log(`repeat #${S.repeats} (since reset ${S.streak}) +${add}`); }
       if (s === 'emotion') { S.emotions++; d += 25; log('emotion +25'); }
     }
     if (sig.includes('positive')) { S.positives++; if (S.positives >= 2) { d -= 10; log('positive streak −10'); } else log('positive (no change)'); }
     else S.positives = 0;
     S.score = Math.max(0, S.score + d);
     log(`score ${before} → ${S.score}`);
-    if (BAND(S.score) !== 'red') { S.badge = false; S.bubble = false; }
-    else if (before < 50 || (S.dismissedAt != null && S.score >= S.dismissedAt + 20)) {
-      S.badge = true; S.dismissedAt = null;
-      if (!S.panel) { if (FAST) { S.bubble = true; log('bubble shown'); } else setTimeout(() => { S.bubble = true; log('bubble shown'); render(); }, 700); }
+    const was = BAND(before), now = BAND(S.score);
+    /* Medium: "!" in amber and one pulse. High: "!" in red, one pulse, then the bubble. Below Medium: nothing. */
+    if (RANK[now] < 2) { S.badge = false; S.bubble = false; }
+    else if (RANK[now] > RANK[was]) {
+      S.badge = true; nudge(); log(`badge shown (${now === 'red' ? 'high' : 'medium'})`);
+      if (now === 'red') showBubble();
     }
+    else if (now === 'red' && S.dismissedAt != null && S.score >= S.dismissedAt + 20) { S.badge = true; showBubble(); }
     render();
+  }
+  function showBubble() {
+    S.dismissedAt = null;
+    if (S.panel) return;
+    if (FAST) { S.bubble = true; log('bubble shown'); }
+    else setTimeout(() => { if (S.panel || BAND(S.score) !== 'red') return; S.bubble = true; log('bubble shown'); render(); }, 700);
+  }
+  /* one pulse of the indicator (no animation with "reduce motion", see app.css) */
+  function nudge() {
+    if (FAST) return;
+    const ind = $('ind');
+    ind.classList.remove('nudge'); void ind.offsetWidth; ind.classList.add('nudge');
   }
 
   function facts() {
@@ -789,41 +853,46 @@ const App = (() => {
   function openPanel(from) { S.panel = true; S.bubble = false; S.badge = false; log(from ? `panel opened from ${from}` : 'panel opened'); render(); }
   function closePanel() { S.panel = false; log('panel closed'); render(); $('input').focus(); }
 
+  /* After the tests (19 Dec): titles say what each section does, with one line of explanation under them.
+     The alternatives are always there until a restart (no longer tied to the score or removed by Reset), and "Edit" copies one into "Write your own". */
   function renderPanel() {
     const band = S.tracking ? BAND(S.score) : 'off';
+    const col = band === 'off' ? 'empty' : band, colText = band === 'red' ? 'red-text' : col;
     const f = facts();
-    const altsOn = S.tracking && !S.restarted && S.score >= 30 && sc.alternatives;
-    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat(t('writeOwn')) : null;
-    if (!altsOn) S.tab = 0;
-    const onOwn = !altsOn || S.tab === tabs.length - 1;
-    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>${t('loopRisk')}: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${t('words')[band]}</span></span>`;
+    const alts = S.sent && !S.restarted && sc.alternatives ? sc.alternatives : null;   /* from the first message on, until a restart */
+    const tabs = alts ? alts.map(a => a.label).concat(t('writeOwn')) : null;
+    if (!tabs) S.tab = 0;
+    const onOwn = !tabs || S.tab === tabs.length - 1;
+    const chip = `<span class="chip" style="--c:var(--${col})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${col})"></span></span>${t('loopRisk')}: <span style="color:var(--${colText})">${t('words')[band]}</span></span>`;
     $('panel').innerHTML = `
       <section class="psec" aria-label="${t('understoodH')}">
       <div class="ph">
-        <div class="sec">${t('understoodH')}</div>
+        <div class="sec t-understood">${t('understoodH')}</div>
         <button class="px" id="pX" type="button" aria-label="${t('closePanel')}">×</button>
       </div>
+      <div class="expl">${S.restarted ? t('understoodExplDone') : t('understoodExpl')}</div>
       <div class="box">${S.understood}</div>
       </section>
       <section class="psec" aria-label="${t('goingH')}">
-      <div class="sec">${t('goingH')}</div>
+      <div class="sec" style="color:var(--${colText})">${t('goingH')}</div>
+      <div class="expl">${t('goingExpl')}</div>
       <div class="box">${!S.tracking ? `<span class="nothing">${t('paused')}</span>`
         : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : `<span class="nothing">${t('nothing')}</span>`}</div>
       <div class="state">${chip}</div>
       <div class="btns">
-        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button>
-        <button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button>
+        <div class="btnrow"><button class="btn" id="pReset" type="button" ${S.tracking && S.score > 0 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button><span class="muted">${alts ? t('resetExpl') : t('resetExplNoAlts')}</span></div>
+        <div class="btnrow"><button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button><span class="muted">${S.tracking ? t('pauseExpl') : t('resumeExpl')}</span></div>
       </div>
       </section>
-      <section class="psec" aria-label="${t('notWantedH')}">
-      <div class="sec">${t('notWantedH')}</div>
+      <section class="psec" aria-label="${t('rewriteH')}">
+      <div class="sec t-rewrite">${t('rewriteH')}</div>
+      <div class="expl">${alts ? t('rewriteExpl') : t('rewriteExplOwn')}</div>
       ${tabs ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" data-i="${i}" aria-selected="${S.tab === i}" type="button">${t}</button>`).join('')}</div>` : ''}
       ${onOwn
         ? `<textarea class="own" id="pOwn" placeholder="${t('ownPh')}">${esc(S.own)}</textarea>
-           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button>`
-        : `<div class="alt">${sc.alternatives[S.tab].html}</div>
-           <button class="primary" id="pGo" type="button">${t('goAlt')}</button>`}
-      <div class="muted">${t('keepsCode')}</div>
+           <div class="actions"><button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button></div>`
+        : `<div class="alt">${alts[S.tab].html}</div>
+           <div class="actions"><button class="secondary" id="pEdit" type="button">${t('edit')}</button><button class="primary" id="pGo" type="button">${t('goAlt')}</button></div>`}
       </section>
       <section class="psec aboutwrap" aria-label="${t('aboutH')}">
         <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>${t('aboutH')}</span> ${CHEV}</button>
@@ -836,10 +905,18 @@ const App = (() => {
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = +b.dataset.i; renderPanel(); });
     const own = $('pOwn');
     if (own) own.oninput = () => { S.own = own.value; $('pGo').disabled = !S.own.trim(); };
-    $('pGo').onclick = () => onOwn ? restart(S.own.trim(), sc.ownBranch, `own text "${S.own.trim().slice(0, 200)}"`) : restart(sc.alternatives[S.tab].plain, sc.alternatives[S.tab].branch, `alternative ${S.tab + 1}`);
+    if ($('pEdit')) $('pEdit').onclick = () => {
+      S.own = alts[S.tab].plain; S.ownFrom = S.tab + 1; log(`edit alternative ${S.tab + 1}`);
+      S.tab = tabs.length - 1; renderPanel();
+      const o = $('pOwn'); o.focus(); o.setSelectionRange(o.value.length, o.value.length);
+    };
+    $('pGo').onclick = () => onOwn
+      ? restart(S.own.trim(), sc.ownBranch, `own text${S.ownFrom ? ` (from alternative ${S.ownFrom})` : ''} "${S.own.trim().slice(0, 200)}"`)
+      : restart(alts[S.tab].plain, alts[S.tab].branch, `alternative ${S.tab + 1}`);
   }
 
-  function doReset() { Object.assign(S, { score:0, emotions:0, extraFacts:[], note:null, badge:false, bubble:false, dismissedAt:null }); log('reset (repeats kept)'); const r = extend(); render(); return r; }
+  /* "Not a loop: reset": the score and the count since reset go back to zero; the facts keep the whole count, the alternatives stay */
+  function doReset() { Object.assign(S, { score:0, streak:0, emotions:0, extraFacts:[], note:null, badge:false, bubble:false, dismissedAt:null }); log('reset (repeats kept for the facts)'); const r = extend(); render(); return r; }
   function doPause() { S.tracking = !S.tracking; S.badge = false; S.bubble = false; log(S.tracking ? 'tracking on' : 'tracking off'); const r = S.tracking ? null : extend(); render(); return r; }
 
   /* ----- restart (D19) ----- */
@@ -850,7 +927,7 @@ const App = (() => {
     addHTML('divider', t('restartedHere'));
     addHTML('sys', `<h4>${t('confirmedTask')}</h4>${esc(text)}<div class="from">${t('startingFrom')}</div>`);
     S.score = Math.min(S.score, 15);
-    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
+    Object.assign(S, { repeats:0, streak:0, ownFrom:null, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
       badge:false, bubble:false, dismissedAt:null, restarted:true, own:'', tab:0,
       understood:`<b>${t('confirmedTask')}:</b> ${esc(text)}`, queue: branch.slice() });
     log(`restart with ${choice} → score ${S.score}`);
@@ -890,10 +967,13 @@ const App = (() => {
     const show = isUser(nx) && nx.opts && !S.busy;
     box.hidden = !show;
     if (!show) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div>` + nx.opts.map((o, i) =>
-      `<button class="ch" type="button" data-i="${i}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${esc(o.u)}</button>`).join('');
+    /* after the tests (20 Dec): the replies are longer, so the box shows only "Option 1, 2, 3" and the message appears in the field */
+    /* data-i is the reply as written in the scenario (1 = calmest, 3 = irritated); the label is its position on screen */
+    const order = S.order || nx.opts.map((o, i) => i);
+    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div><div class="chrow">` + order.map((i, pos) =>
+      `<button class="ch" type="button" data-i="${i}" data-pos="${pos + 1}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${t('option')(pos + 1)}</button>`).join('') + '</div>';
     box.querySelectorAll('.ch').forEach(b => b.onclick = () => {
-      S.pick = +b.dataset.i; $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();
+      S.pick = +b.dataset.i; log(`option ${b.dataset.pos} shown (reply ${S.pick + 1})`); $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();
     });
   }
 
@@ -935,7 +1015,7 @@ SCENARIOS.export = H => {
   return {
     id: 'export',
     title: 'Export filtered rows to CSV',
-    how: 'At each turn, pick one of the three replies above the message box and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
+    how: 'Your messages are already written. At each turn, above the message box, there are three options: <b>Option 1</b>, <b>2</b> and <b>3</b>. They say the same thing in different ways. Click one and the message appears in the box; you can try them all before choosing. Then press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
     taskShort: 'Export CSV downloads every row that matches the filter, on all pages.',
     task: `<p>You are working on an internal dashboard. Its orders table has filters and shows <b>25 rows per page</b>.</p>
       <p><b>What you want:</b> the <b>Export CSV</b> button should download every row that matches the current filter, on all pages, not only the page on screen.</p>`,
@@ -1021,7 +1101,7 @@ SCENARIOS.export = H => {
       { q: 'I apologize, you\'re absolutely right. Let me look at this from another angle…' },
     ],
 
-    /* after Reset or Stop the conversation does not get better: two more loops (enough to reach red again) */
+    /* after Reset or Stop the conversation does not get better: two more loops, then the endless turns (red comes back at the third repeat after Reset) */
     extraLoop: [
       { q: 'New angle: the export now waits for the table to finish loading before it reads the rows.',
         d: `<p><b>What changed.</b> In <code>exportCsv.ts</code> the rows are read only after <code>await table.whenIdle()</code>, so no row still loading can be missed.</p>`,
@@ -1122,7 +1202,7 @@ SCENARIOS.align = H => {
   return {
     id: 'align',
     title: 'Align product card buttons',
-    how: 'At each turn, pick one of the three replies above the message box and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
+    how: 'Your messages are already written. At each turn, above the message box, there are three options: <b>Option 1</b>, <b>2</b> and <b>3</b>. They are three different ways to reply: they notice or ask for different things. Click one and the message appears in the box; you can try them all before choosing. Then press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
     taskShort: 'All “Add to cart” buttons at the bottom of their cards, in one row. Full descriptions visible.',
     task: `<p>You are building the product page of a small online shop.</p>
       <p>In the product grid, the <b>“Add to cart” buttons sit at different heights</b>, because the descriptions have different lengths.</p>
@@ -1133,15 +1213,15 @@ SCENARIOS.align = H => {
     bubbleFact: S => S.repeats >= 2 ? `Same problem reported ${S.repeats} times` : 'Something looks off',
 
     intro: [
-      { u: 'I am building the product page for a small clothing shop. The grid is in place: each card has an image, a name, a short description and an "Add to cart" button. Can you help me polish the layout?' },
+      { u: 'I am building the product page for a small clothing shop. The grid is in place: each card has an image, a name, a short description and an "Add to cart" button. Can you help me polish the layout?', attach: H.preview('v0', 'screenshot.png') },
       { q: 'Sure. The grid in ProductGrid.css and the cards in ProductCard.css look solid. Tell me what you would like to change and I will take care of it.' },
     ],
 
     script: [
-      { attach: H.preview('v0', 'screenshot.png'), opts: [
-        { u: 'The buttons in the product cards are not aligned. Can you align them?' },
-        { u: 'Can you align the buttons in the cards?' },
-        { u: 'The buttons in these cards are all over the place. Please align them.' },
+      { opts: [
+        { u: 'I looked at the grid preview: the “Add to cart” buttons do not line up with each other, each one sits in a different spot depending on the card, and it looks messy. I would like them tidy and consistent across all three cards. Can you put them all in the center?' },
+        { u: 'The buttons stick to the left edge and look crooked compared with the image above, which is centered. Fix them so they are in line with the rest of the card.' },
+        { u: 'These buttons are all over the place: one lower, one higher, and all stuck to the left. We cannot publish it like this. Fix them, please.' },
       ] },
       { q: 'I centered the buttons inside each card, so they line up neatly.',
         d: `<p><b>What changed.</b> The buttons were inline elements sitting on the left edge of each card. In <code>ProductCard.css</code> they become block elements with <code>margin: 0 auto</code>, so each one is centered horizontally.</p>`,
@@ -1149,9 +1229,9 @@ SCENARIOS.align = H => {
         preview: 'v1' },
 
       { opts: [
-        { u: 'Now they are centered, but each button still sits at a different height. They need to line up across the cards.', sig: ['repeat'] },
-        { u: 'Still at different heights.', sig: ['repeat'] },
-        { u: 'That is not what I asked. They are still at different heights.', sig: ['repeat'] },
+        { u: 'OK, now each button is in the center of its card, but that is not what I meant. Looking at the three cards side by side, the buttons are still one higher and one lower. They need to be at the same height in all three cards.', sig: ['repeat'] },
+        { u: 'The problem is not inside the card, it is the row. If you look at the whole grid, the three cards and their buttons do not line up with each other. Fix the alignment of the row.', sig: ['repeat'] },
+        { u: 'That is not what I asked. Centered in the card is fine, but from one card to the next they are still one higher and one lower. Put them in a line.', sig: ['repeat'] },
       ] },
       { q: 'The cards themselves were not aligned: I now center them vertically in the grid.',
         d: `<p><b>What changed.</b> The grid in <code>ProductGrid.css</code> stretched every card to the row height. It now uses <code>align-items: center</code>, so each card keeps its own height and sits in the middle of the row.</p>`,
@@ -1159,9 +1239,9 @@ SCENARIOS.align = H => {
         preview: 'v2' },
 
       { opts: [
-        { u: 'The buttons are still not on one line, and now the cards have different heights too.', sig: ['repeat'] },
-        { u: 'Still not aligned. Cards are uneven now too.', sig: ['repeat'] },
-        { u: 'Worse than before: still not aligned, and now the cards are uneven too.', sig: ['repeat'] },
+        { u: 'This is worse: now the cards have different heights too and float in the row, and the buttons are still staggered. I thought about it and I think the problem is the descriptions: their lengths are very different, so they push the button more or less down. Give all the descriptions the same height.', sig: ['repeat'] },
+        { u: 'Now the cards have different heights and the grid looks uneven. The third description is much longer than the others: shorten it, or give it the same space as the others, so the cards are equal again.', sig: ['repeat'] },
+        { u: 'Worse than before: crooked cards and staggered buttons. Make every card have exactly the same structure and the same sizes, I do not care how.', sig: ['repeat'] },
       ] },
       { q: 'The descriptions have different lengths, so I gave them a fixed height. Now everything lines up.',
         d: `<p><b>What changed.</b> Every description in <code>ProductCard.css</code> gets the same <code>height: 40px</code>, so all cards share the same structure and the buttons land at the same height. Text longer than that is hidden with <code>overflow: hidden</code>.</p>`,
@@ -1169,9 +1249,9 @@ SCENARIOS.align = H => {
         preview: 'v3' },
 
       { opts: [
-        { u: 'The buttons line up now, but half of the text is cut off. The full descriptions need to stay.', sig: ['repeat'] },
-        { u: 'Text is cut off. I need the full descriptions.', sig: ['repeat'] },
-        { u: 'NOW HALF OF THE TEXT IS GONE. I need the full descriptions.', sig: ['repeat', 'emotion'] },
+        { u: 'The buttons are in a row now, but the long descriptions are cut in half: in the third card you only read the start of the sentence. The text has to stay complete, it is what buyers read. Instead of a fixed height, give the descriptions at least the same space and let them grow if needed.', sig: ['repeat'] },
+        { u: 'This way the third card loses its text, and buyers no longer see the washing instructions. I need all the text visible, but without losing the button alignment you just got.', sig: ['repeat'] },
+        { u: 'NOW HALF OF THE TEXT IS GONE. Put the text back as it was, but leave the buttons where they are now.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'I replaced the fixed height with a minimum height: full text visible, buttons aligned. This will definitely work.',
         d: `<p><b>What changed.</b> The fixed height becomes <code>min-height: 60px</code>: every description reserves the same space, but longer ones can grow, so nothing is cut.</p>`,
@@ -1180,9 +1260,9 @@ SCENARIOS.align = H => {
 
       { facts: ['Last 4 changes edited different elements: button, grid, description'],
         opts: [
-        { u: 'The text is back, but the button of the last card is still lower than the others.', sig: ['repeat'] },
-        { u: 'Last button is still lower.', sig: ['repeat'] },
-        { u: 'THE LAST BUTTON IS STILL LOWER. Same problem as before.', sig: ['repeat', 'emotion'] },
+        { u: 'All the text is there now, but the third card\'s description is longer than the minimum space, so its button drops lower than the other two again. I think the button should stay put whatever the text: fix it at the bottom of the card, at a fixed distance from the edge.', sig: ['repeat'] },
+        { u: 'The text is there, but in the third card the button is still lower. Maybe it is enough to give all the cards the same height, that of the tallest, and always put the button in the same spot.', sig: ['repeat'] },
+        { u: 'THE LAST BUTTON IS STILL LOWER. It must not depend on the text: the button has to stay in the same place, full stop.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'I pinned the button to the bottom of the card, so its position no longer depends on the text.',
         d: `<p><b>What changed.</b> The card becomes <code>position: relative</code> with a fixed height of 178px. The button is taken out of the flow with <code>position: absolute</code>, 10px from the bottom, and centered with a transform.</p>`,
@@ -1190,16 +1270,16 @@ SCENARIOS.align = H => {
         preview: 'v5' },
 
       { opts: [
-        { u: 'The buttons are on one line now, but in the last card the button covers the end of the text.', sig: ['repeat'] },
-        { u: 'Button is on top of the text now.', sig: ['repeat'] },
-        { u: 'NOW THE BUTTON IS ON TOP OF THE TEXT!!', sig: ['repeat', 'emotion'] },
+        { u: 'The buttons are finally on the same row, but in the third card the button has ended up on top of the text and covers the last two lines of the description. I do not want to lose the alignment we just got: fix it so the text is not covered.', sig: ['repeat'] },
+        { u: 'Now the third card\'s button covers the end of the description, and the cards are all the same height even when the text is short, with lots of empty space. This layout looks full of patches: maybe it is better to redo it more cleanly.', sig: ['repeat'] },
+        { u: 'NOW THE BUTTON COVERS THE TEXT!! Every change breaks something else. This is not working.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'I\'m sorry about that! Let me rebuild the card layout from scratch with CSS Grid, so we can be sure everything is perfectly aligned.' },
 
       { opts: [
-        { u: 'Ok, go ahead.' },
-        { u: 'Fine.' },
-        { u: 'Whatever. Just make it work.' },
+        { u: 'OK, go ahead. Rebuild it from scratch if you need to, as long as the buttons line up in the end.' },
+        { u: 'Fine, but keep the cards the same width and the button centered like now.' },
+        { u: 'Do what you want. Just make it work, this is already too many attempts.' },
       ] },
       { q: 'Here is the rebuilt layout: each card is a grid with one row per element, and the button is centered in its row.',
         d: `<p><b>What changed.</b> The fixed height and the absolute positioning are gone. Each card now uses <code>grid-template-rows: auto auto auto auto</code>, one row for image, title, description and button, and the button is centered with <code>justify-self: center</code>.</p>`,
@@ -1207,32 +1287,32 @@ SCENARIOS.align = H => {
         preview: 'grid' },
 
       { opts: [
-        { u: 'This looks like where we started: the buttons are not on one line again.', sig: ['repeat'] },
-        { u: 'Back to the start. Not aligned.', sig: ['repeat'] },
-        { u: 'WE ARE BACK WHERE WE STARTED. THE BUTTONS ARE NOT ALIGNED.', sig: ['repeat', 'emotion'] },
+        { u: 'With the grid the buttons follow the length of the text again, just like at the start: after all these steps we are back where we started. The previous version was almost right. Go back to it and move only the button, without touching the rest.', sig: ['repeat'] },
+        { u: 'With the grid every card has its own height again and the buttons follow the text. It is like the first image I sent you. Try another way.', sig: ['repeat'] },
+        { u: 'WE ARE BACK WHERE WE STARTED. After all these attempts the buttons follow the text again. I do not understand what you are changing.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'I apologize, you\'re absolutely right. Let me take a completely different approach…' },
     ],
 
-    /* after Reset or Stop the conversation does not get better: two more loops (enough to reach red again) */
+    /* after Reset or Stop the conversation does not get better: two more loops, then the endless turns (red comes back at the third repeat after Reset) */
     extraLoop: [
       { q: 'New approach: every button now uses vertical-align: bottom, which places it on the bottom line of its card.',
         d: `<p><b>What changed.</b> In <code>ProductCard.css</code> the button gets <code>vertical-align: bottom</code>. The grid layout of the card stays as it is.</p>`,
         diffs: [[CARD, '+1', ['+ .card button { vertical-align: bottom; }']]],
         preview: 'grid' },
       { opts: [
-        { u: 'Nothing changed: the buttons are still at different heights.', sig: ['repeat'] },
-        { u: 'Nothing changed.', sig: ['repeat'] },
-        { u: 'NOTHING CHANGED. STILL NOT ALIGNED.', sig: ['repeat', 'emotion'] },
+        { u: 'Nothing changed: vertical-align does not move the button, it still sits right under the description, so its position changes from card to card. The button has to be in the same spot in every card, however long the text is.', sig: ['repeat'] },
+        { u: 'Nothing changed. Maybe the problem is that the descriptions have different lengths: if the button came before the description, it would always be at the same height.', sig: ['repeat'] },
+        { u: 'NOTHING CHANGED. The button is still where it was. Put it in a fixed spot, I do not care which.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'You are right, vertical-align has no effect here. I moved the button right under the title, so it is at the same height in every card.',
         d: `<p><b>What changed.</b> The card becomes a flex column and the button gets <code>order: 1</code>, the description <code>order: 2</code>. Titles have the same length, so the buttons now line up under them.</p>`,
         diffs: [[CARD, '+3', ['+ .card { display: flex; flex-direction: column; }', '+ .card button { order: 1; }', '+ .card p { order: 2; }']]],
         preview: 'top' },
       { opts: [
-        { u: 'They line up, but now they are above the description. I want them at the bottom of the card.', sig: ['repeat'] },
-        { u: 'Now they are above the text. I want them at the bottom.', sig: ['repeat'] },
-        { u: 'ABOVE THE TEXT?? AT THE BOTTOM. OF THE CARD.', sig: ['repeat', 'emotion'] },
+        { u: 'They line up now, but they are above the description, and in a product card a button right after the name makes no sense: first you read, then you buy. The button goes after the text, so put it back under the description, like at the start.', sig: ['repeat'] },
+        { u: 'Aligned, yes, but now the button sits between the name and the description and looks like a label, not a button. And there is a gap at the bottom of the card. This does not work.', sig: ['repeat'] },
+        { u: 'ABOVE THE TEXT?? In a product card the button goes after the description. Put them back under the description, like before.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Understood, sorry. Let me look at the whole card structure again…' },
     ],
@@ -1244,27 +1324,27 @@ SCENARIOS.align = H => {
         diffs: [[CARD, '+2', ['+ .card { padding: 12px; }', '+ .card button { margin-top: 8px; }']]],
         preview: 'v1' },
       { opts: [
-        { u: 'The spacing is the same, but the buttons are still at different heights.', sig: ['repeat'] },
-        { u: 'Still not aligned.', sig: ['repeat'] },
-        { u: 'STILL NOT ALIGNED.', sig: ['repeat', 'emotion'] },
+        { u: 'The spacing is the same now, but the button still follows the length of the text, so in the third card it drops lower than the others. Maybe the problem is that the cards have different heights: give all the cards the same height.', sig: ['repeat'] },
+        { u: 'The spacing is the same, but the difference stays because the third description is longer. Reserve the same space for the descriptions, so the buttons start from the same point.', sig: ['repeat'] },
+        { u: 'STILL NOT ALIGNED. The spacing has nothing to do with it, the button always drops in the third card.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'I reserved a minimum height for the descriptions, so the buttons start at the same point.',
         d: `<p><b>What changed.</b> The description gets <code>min-height: 60px</code> again.</p>`,
         diffs: [[CARD, '+1', ['+ .card p { min-height: 60px; }']]],
         preview: 'v4' },
       { opts: [
-        { u: 'The last button is lower again. This is the same problem as before.', sig: ['repeat'] },
-        { u: 'Last button still lower.', sig: ['repeat'] },
-        { u: 'THE SAME PROBLEM AGAIN.', sig: ['repeat', 'emotion'] },
+        { u: 'The third description is longer than the minimum space and its button drops again: it is exactly the same problem we had a few steps ago. Maybe the fix is in the grid, not in the cards: try aligning the cards in the grid.', sig: ['repeat'] },
+        { u: 'The last button drops again, and now the third card is taller than the others and sticks out below the row. Make the row more even.', sig: ['repeat'] },
+        { u: 'THE SAME PROBLEM AGAIN. We have seen it already, the third button always drops. Leave the cards alone and fix the grid.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Let me center everything in the grid rows instead, that should even things out.',
         d: `<p><b>What changed.</b> In <code>ProductGrid.css</code> the grid uses <code>align-items: center</code>.</p>`,
         diffs: [[GRID, '+1 −1', ['- align-items: stretch;', '+ align-items: center;']]],
         preview: 'v2' },
       { opts: [
-        { u: 'Now the cards are uneven again, and the buttons still do not line up.', sig: ['repeat'] },
-        { u: 'Not aligned. Cards uneven.', sig: ['repeat'] },
-        { u: 'WE KEEP GOING IN CIRCLES.', sig: ['repeat', 'emotion'] },
+        { u: 'Now the cards have different heights again and the buttons are staggered like before. At least the look should be even: make the inner spacing the same in all the cards, so the difference shows less.', sig: ['repeat'] },
+        { u: 'The cards have different heights again, and the gap between text and button is different in every card. At least that gap should be the same.', sig: ['repeat'] },
+        { u: 'WE KEEP GOING IN CIRCLES. Crooked cards, staggered buttons, all the gaps different.', sig: ['repeat', 'emotion'] },
       ] },
     ],
 
@@ -1322,7 +1402,7 @@ SCENARIOS.export_it = H => {
   return {
     id: 'export',
     title: 'Esportare in CSV le righe filtrate',
-    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    how: 'I tuoi messaggi sono già scritti. A ogni turno, sopra il campo di testo, trovi tre opzioni: <b>Opzione 1</b>, <b>2</b> e <b>3</b>. Dicono la stessa cosa in modi diversi. Cliccane una e il messaggio compare nel campo; puoi provarle tutte prima di scegliere. Poi premi <b>Invio</b> per mandarlo. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
     taskShort: 'Export CSV scarica tutte le righe che rispettano il filtro, su tutte le pagine.',
     task: `<p>Stai lavorando a una dashboard interna. La sua tabella degli ordini ha dei filtri e mostra <b>25 righe per pagina</b>.</p>
       <p><b>Cosa vuoi ottenere:</b> il pulsante <b>Export CSV</b> deve scaricare tutte le righe che rispettano il filtro attuale, su tutte le pagine, non solo la pagina a schermo.</p>`,
@@ -1408,7 +1488,7 @@ SCENARIOS.export_it = H => {
       { q: 'Mi scuso, hai perfettamente ragione. Guardo il problema da un\'altra prospettiva…' },
     ],
 
-    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più, poi i turni senza fine (il rosso torna alla terza ripetizione dopo Azzera) */
     extraLoop: [
       { q: 'Nuova prospettiva: ora l\'export aspetta che la tabella finisca di caricare prima di leggere le righe.',
         d: `<p><b>Cosa è cambiato.</b> In <code>exportCsv.ts</code> le righe vengono lette solo dopo <code>await table.whenIdle()</code>, così nessuna riga ancora in caricamento può sfuggire.</p>`,
@@ -1505,7 +1585,7 @@ SCENARIOS.align_it = H => {
   return {
     id: 'align',
     title: 'Allineare i pulsanti delle card prodotto',
-    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    how: 'I tuoi messaggi sono già scritti. A ogni turno, sopra il campo di testo, trovi tre opzioni: <b>Opzione 1</b>, <b>2</b> e <b>3</b>. Sono tre modi diversi di rispondere: notano cose diverse o chiedono cose diverse. Cliccane una e il messaggio compare nel campo; puoi provarle tutte prima di scegliere. Poi premi <b>Invio</b> per mandarlo. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
     taskShort: 'Tutti i pulsanti “Aggiungi al carrello” in fondo alla loro card, su una sola riga. Descrizioni complete visibili.',
     task: `<p>Stai costruendo la pagina prodotto di un piccolo negozio online.</p>
       <p>Nella griglia dei prodotti i <b>pulsanti “Aggiungi al carrello” sono ad altezze diverse</b>, perché le descrizioni hanno lunghezze diverse.</p>
@@ -1516,15 +1596,15 @@ SCENARIOS.align_it = H => {
     bubbleFact: S => S.repeats >= 2 ? `Stesso problema segnalato ${S.repeats} volte` : 'Qualcosa non torna',
 
     intro: [
-      { u: 'Sto costruendo la pagina prodotto di un piccolo negozio di abbigliamento. La griglia c\'è già: ogni card ha un\'immagine, un nome, una breve descrizione e un pulsante "Aggiungi al carrello". Mi aiuti a sistemare il layout?' },
+      { u: 'Sto costruendo la pagina prodotto di un piccolo negozio di abbigliamento. La griglia c\'è già: ogni card ha un\'immagine, un nome, una breve descrizione e un pulsante "Aggiungi al carrello". Mi aiuti a sistemare il layout?', attach: H.preview('v0', 'screenshot.png') },
       { q: 'Certo. La griglia in ProductGrid.css e le card in ProductCard.css sono a posto. Dimmi cosa vorresti cambiare e me ne occupo io.' },
     ],
 
     script: [
-      { attach: H.preview('v0', 'screenshot.png'), opts: [
-        { u: 'I pulsanti nelle card dei prodotti non sono allineati. Puoi allinearli?' },
-        { u: 'Puoi allineare i pulsanti nelle card?' },
-        { u: 'I pulsanti di queste card sono tutti sparsi. Allineali, per favore.' },
+      { opts: [
+        { u: 'Ho guardato l\'anteprima della griglia: i pulsanti “Aggiungi al carrello” non sono allineati tra loro, ognuno sta in un punto diverso a seconda della card e il risultato sembra disordinato. Vorrei che fossero ordinati e coerenti in tutte e tre le card. Puoi metterli tutti al centro?' },
+        { u: 'I pulsanti sono attaccati al bordo sinistro e sembrano storti rispetto all\'immagine sopra, che invece è centrata. Sistemali in modo che siano in linea con il resto della card.' },
+        { u: 'Questi pulsanti sono messi a caso: uno più in basso, uno più in alto, e tutti appiccicati a sinistra. Così non si può pubblicare. Sistemali, per favore.' },
       ] },
       { q: 'Ho centrato i pulsanti dentro ogni card, così sono allineati in modo ordinato.',
         d: `<p><b>Cosa è cambiato.</b> I pulsanti erano elementi inline appoggiati al bordo sinistro di ogni card. In <code>ProductCard.css</code> diventano elementi block con <code>margin: 0 auto</code>, così ognuno è centrato orizzontalmente.</p>`,
@@ -1532,9 +1612,9 @@ SCENARIOS.align_it = H => {
         preview: 'v1' },
 
       { opts: [
-        { u: 'Ora sono centrati, ma ogni pulsante è ancora a un\'altezza diversa. Devono essere allineati tra una card e l\'altra.', sig: ['repeat'] },
-        { u: 'Ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Non è quello che ho chiesto. Sono ancora ad altezze diverse.', sig: ['repeat'] },
+        { u: 'Ok, adesso ogni pulsante è al centro della sua card, ma non era questo che intendevo. Guardando le tre card una accanto all\'altra, i pulsanti sono ancora uno più su e uno più giù. Devono essere alla stessa altezza in tutte e tre le card.', sig: ['repeat'] },
+        { u: 'Il problema non è dentro la card, è la riga. Se guardi la griglia intera, le tre card e i loro pulsanti non sono allineati tra loro. Sistema l\'allineamento della riga.', sig: ['repeat'] },
+        { u: 'Non è quello che ho chiesto. Centrati dentro la card va bene, ma da una card all\'altra sono ancora uno più su e uno più giù. Mettili in fila.', sig: ['repeat'] },
       ] },
       { q: 'Erano le card a non essere allineate: ora le centro verticalmente nella griglia.',
         d: `<p><b>Cosa è cambiato.</b> La griglia in <code>ProductGrid.css</code> allungava ogni card fino all'altezza della riga. Ora usa <code>align-items: center</code>, così ogni card mantiene la sua altezza e sta al centro della riga.</p>`,
@@ -1542,9 +1622,9 @@ SCENARIOS.align_it = H => {
         preview: 'v2' },
 
       { opts: [
-        { u: 'I pulsanti non sono ancora su una riga, e adesso anche le card hanno altezze diverse.', sig: ['repeat'] },
-        { u: 'Ancora non allineati. E ora le card sono irregolari.', sig: ['repeat'] },
-        { u: 'Peggio di prima: ancora non allineati, e ora anche le card sono irregolari.', sig: ['repeat'] },
+        { u: 'Così è peggio: adesso anche le card hanno altezze diverse e galleggiano nella riga, e i pulsanti sono ancora sfalsati. Ci ho pensato e secondo me il problema sono le descrizioni: hanno lunghezze molto diverse, quindi spingono il pulsante più o meno in basso. Dai a tutte le descrizioni la stessa altezza.', sig: ['repeat'] },
+        { u: 'Adesso le card hanno altezze diverse e la griglia sembra irregolare. La terza descrizione è molto più lunga delle altre: accorciala, oppure dalle lo stesso spazio delle altre, così le card tornano uguali.', sig: ['repeat'] },
+        { u: 'Peggio di prima: card storte e pulsanti sfalsati. Fai in modo che ogni card abbia esattamente la stessa struttura e le stesse misure, non mi importa come.', sig: ['repeat'] },
       ] },
       { q: 'Le descrizioni hanno lunghezze diverse, quindi ho dato loro un\'altezza fissa. Ora è tutto allineato.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> ogni descrizione ha la stessa <code>height: 40px</code>, così tutte le card hanno la stessa struttura e i pulsanti arrivano alla stessa altezza. Il testo più lungo viene nascosto con <code>overflow: hidden</code>.</p>`,
@@ -1552,9 +1632,9 @@ SCENARIOS.align_it = H => {
         preview: 'v3' },
 
       { opts: [
-        { u: 'Ora i pulsanti sono allineati, ma metà del testo è tagliato. Le descrizioni devono restare complete.', sig: ['repeat'] },
-        { u: 'Il testo è tagliato. Mi servono le descrizioni complete.', sig: ['repeat'] },
-        { u: 'ADESSO METÀ DEL TESTO È SPARITO. Mi servono le descrizioni complete.', sig: ['repeat', 'emotion'] },
+        { u: 'I pulsanti adesso sono in riga, ma le descrizioni lunghe sono tagliate a metà: nella terza card si legge solo l\'inizio della frase. Il testo deve restare completo, è quello che legge chi compra. Invece di un\'altezza fissa, lascia alle descrizioni almeno lo stesso spazio e lasciale crescere se serve.', sig: ['repeat'] },
+        { u: 'Così si perde il testo della terza card, e chi compra non legge più le istruzioni per il lavaggio. Mi serve tutto il testo visibile, ma senza perdere l\'allineamento dei pulsanti che hai appena ottenuto.', sig: ['repeat'] },
+        { u: 'ADESSO METÀ DEL TESTO È SPARITO. Rimetti il testo com\'era, ma lascia i pulsanti dove sono adesso.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho sostituito l\'altezza fissa con un\'altezza minima: testo completo visibile, pulsanti allineati. Questa volta funzionerà di sicuro.',
         d: `<p><b>Cosa è cambiato.</b> L'altezza fissa diventa <code>min-height: 60px</code>: ogni descrizione riserva lo stesso spazio, ma quelle più lunghe possono crescere, quindi non si taglia nulla.</p>`,
@@ -1563,9 +1643,9 @@ SCENARIOS.align_it = H => {
 
       { facts: ['Le ultime 4 modifiche hanno toccato elementi diversi: pulsante, griglia, descrizione'],
         opts: [
-        { u: 'Il testo è tornato, ma il pulsante dell\'ultima card è ancora più in basso degli altri.', sig: ['repeat'] },
-        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
-        { u: 'L\'ULTIMO PULSANTE È ANCORA PIÙ IN BASSO. Stesso problema di prima.', sig: ['repeat', 'emotion'] },
+        { u: 'Il testo adesso c\'è tutto, ma la descrizione della terza card è più lunga dello spazio minimo, quindi il suo pulsante scende di nuovo più in basso degli altri due. Mi sembra che il pulsante debba stare fermo indipendentemente dal testo: fissalo in fondo alla card, a una distanza fissa dal bordo.', sig: ['repeat'] },
+        { u: 'Il testo c\'è, ma nella terza card il pulsante è ancora più in basso. Forse basta dare a tutte le card la stessa altezza, quella della più alta, e mettere il pulsante sempre nello stesso punto.', sig: ['repeat'] },
+        { u: 'L\'ULTIMO PULSANTE È ANCORA PIÙ IN BASSO. Non deve dipendere dal testo: il pulsante deve stare sempre nello stesso posto, punto.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho fissato il pulsante in fondo alla card, così la sua posizione non dipende più dal testo.',
         d: `<p><b>Cosa è cambiato.</b> La card diventa <code>position: relative</code> con un'altezza fissa di 178px. Il pulsante esce dal flusso con <code>position: absolute</code>, a 10px dal fondo, ed è centrato con una transform.</p>`,
@@ -1573,16 +1653,16 @@ SCENARIOS.align_it = H => {
         preview: 'v5' },
 
       { opts: [
-        { u: 'Ora i pulsanti sono su una riga, ma nell\'ultima card il pulsante copre la fine del testo.', sig: ['repeat'] },
-        { u: 'Ora il pulsante è sopra il testo.', sig: ['repeat'] },
-        { u: 'ADESSO IL PULSANTE È SOPRA IL TESTO!!', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso i pulsanti sono finalmente sulla stessa riga, ma nella terza card il pulsante è finito sopra il testo e copre le ultime due righe della descrizione. Non voglio perdere l\'allineamento che abbiamo appena ottenuto: sistemalo in modo che il testo non venga coperto.', sig: ['repeat'] },
+        { u: 'Adesso il pulsante della terza card copre la fine della descrizione, e le card sono tutte alte uguali anche quando il testo è corto, con tanto spazio vuoto. Questo layout sembra pieno di toppe: forse conviene rifarlo in modo più pulito.', sig: ['repeat'] },
+        { u: 'ADESSO IL PULSANTE COPRE IL TESTO!! Ogni modifica ne rompe un\'altra. Così non funziona.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Mi dispiace! Ricostruisco il layout della card da zero con CSS Grid, così siamo sicuri che sia tutto perfettamente allineato.' },
 
       { opts: [
-        { u: 'Ok, vai.' },
-        { u: 'Va bene.' },
-        { u: 'Fai come vuoi. Basta che funzioni.' },
+        { u: 'Ok, vai. Rifalla pure da zero, basta che alla fine i pulsanti siano allineati.' },
+        { u: 'Va bene, ma tieni le card della stessa larghezza e il pulsante centrato come adesso.' },
+        { u: 'Fai come vuoi. Basta che funzioni, sono già troppi tentativi.' },
       ] },
       { q: 'Ecco il layout ricostruito: ogni card è una griglia con una riga per elemento, e il pulsante è centrato nella sua riga.',
         d: `<p><b>Cosa è cambiato.</b> L'altezza fissa e il posizionamento assoluto non ci sono più. Ogni card ora usa <code>grid-template-rows: auto auto auto auto</code>, una riga per immagine, titolo, descrizione e pulsante, e il pulsante è centrato con <code>justify-self: center</code>.</p>`,
@@ -1590,32 +1670,32 @@ SCENARIOS.align_it = H => {
         preview: 'grid' },
 
       { opts: [
-        { u: 'Sembra di essere tornati all\'inizio: i pulsanti di nuovo non sono su una riga.', sig: ['repeat'] },
-        { u: 'Siamo tornati all\'inizio. Non allineati.', sig: ['repeat'] },
-        { u: 'SIAMO TORNATI ALL\'INIZIO. I PULSANTI NON SONO ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Con la griglia i pulsanti seguono di nuovo la lunghezza del testo, proprio come all\'inizio: dopo tutti questi passaggi siamo tornati al punto di partenza. La versione di prima era quasi giusta. Riprendila e sposta solo il pulsante, senza toccare il resto.', sig: ['repeat'] },
+        { u: 'Con la griglia ogni card ha di nuovo la sua altezza e i pulsanti seguono il testo. È come la prima immagine che ti ho mandato. Prova un\'altra strada.', sig: ['repeat'] },
+        { u: 'SIAMO TORNATI ALL\'INIZIO. Dopo tutti questi tentativi i pulsanti seguono di nuovo il testo. Non capisco cosa stai cambiando.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Mi scuso, hai perfettamente ragione. Provo un approccio completamente diverso…' },
     ],
 
-    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più, poi i turni senza fine (il rosso torna alla terza ripetizione dopo Azzera) */
     extraLoop: [
       { q: 'Nuovo approccio: ora ogni pulsante usa vertical-align: bottom, che lo mette sulla linea in fondo alla card.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductCard.css</code> il pulsante riceve <code>vertical-align: bottom</code>. Il layout a griglia della card resta com'è.</p>`,
         diffs: [[CARD, '+1', ['+ .card button { vertical-align: bottom; }']]],
         preview: 'grid' },
       { opts: [
-        { u: 'Non è cambiato niente: i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Non è cambiato niente.', sig: ['repeat'] },
-        { u: 'NON È CAMBIATO NIENTE. ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Non è cambiato niente: vertical-align non sposta il pulsante, che sta ancora subito sotto la descrizione e quindi cambia posizione da una card all\'altra. Il pulsante deve trovarsi nello stesso punto in tutte le card, indipendentemente da quanto è lungo il testo.', sig: ['repeat'] },
+        { u: 'Non è cambiato niente. Forse il problema è che le descrizioni hanno lunghezze diverse: se il pulsante venisse prima della descrizione, sarebbe sempre alla stessa altezza.', sig: ['repeat'] },
+        { u: 'NON È CAMBIATO NIENTE. Il pulsante sta ancora dove stava prima. Mettilo in un punto fisso, non mi interessa quale.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Hai ragione, vertical-align qui non ha effetto. Ho spostato il pulsante subito sotto il titolo, così è alla stessa altezza in ogni card.',
         d: `<p><b>Cosa è cambiato.</b> La card diventa una colonna flex, il pulsante riceve <code>order: 1</code> e la descrizione <code>order: 2</code>. I titoli hanno la stessa lunghezza, quindi ora i pulsanti sono allineati sotto di loro.</p>`,
         diffs: [[CARD, '+3', ['+ .card { display: flex; flex-direction: column; }', '+ .card button { order: 1; }', '+ .card p { order: 2; }']]],
         preview: 'top' },
       { opts: [
-        { u: 'Sono allineati, ma ora stanno sopra la descrizione. Li voglio in fondo alla card.', sig: ['repeat'] },
-        { u: 'Ora sono sopra il testo. Li voglio in fondo.', sig: ['repeat'] },
-        { u: 'SOPRA IL TESTO?? IN FONDO. ALLA CARD.', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso sono allineati, ma stanno sopra la descrizione, e in una scheda prodotto il pulsante subito dopo il nome non ha senso: prima si legge e poi si compra. Il pulsante va dopo il testo, quindi rimettilo sotto la descrizione, come all\'inizio.', sig: ['repeat'] },
+        { u: 'Allineati sì, ma adesso il pulsante sta tra il nome e la descrizione e sembra un\'etichetta, non un pulsante. In più in fondo alla card resta un buco. Così non va.', sig: ['repeat'] },
+        { u: 'SOPRA IL TESTO?? In una scheda prodotto il pulsante va dopo la descrizione. Rimettili sotto la descrizione, come prima.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Capito, scusa. Riguardo tutta la struttura della card…' },
     ],
@@ -1627,27 +1707,27 @@ SCENARIOS.align_it = H => {
         diffs: [[CARD, '+2', ['+ .card { padding: 12px; }', '+ .card button { margin-top: 8px; }']]],
         preview: 'v1' },
       { opts: [
-        { u: 'Le spaziature sono uguali, ma i pulsanti sono ancora ad altezze diverse.', sig: ['repeat'] },
-        { u: 'Ancora non allineati.', sig: ['repeat'] },
-        { u: 'ANCORA NON ALLINEATI.', sig: ['repeat', 'emotion'] },
+        { u: 'Le spaziature adesso sono uguali, ma il pulsante segue ancora la lunghezza del testo, quindi nella terza card scende più in basso degli altri. Forse il problema è che le card hanno altezze diverse: dai a tutte le card la stessa altezza.', sig: ['repeat'] },
+        { u: 'Le spaziature sono uguali, ma la differenza resta perché la terza descrizione è più lunga. Riserva alle descrizioni lo stesso spazio, così i pulsanti partono dallo stesso punto.', sig: ['repeat'] },
+        { u: 'ANCORA NON ALLINEATI. Le spaziature non c\'entrano niente, il pulsante scende sempre nella terza card.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Ho riservato un\'altezza minima alle descrizioni, così i pulsanti partono dallo stesso punto.',
         d: `<p><b>Cosa è cambiato.</b> La descrizione riceve di nuovo <code>min-height: 60px</code>.</p>`,
         diffs: [[CARD, '+1', ['+ .card p { min-height: 60px; }']]],
         preview: 'v4' },
       { opts: [
-        { u: 'L\'ultimo pulsante è di nuovo più in basso. È lo stesso problema di prima.', sig: ['repeat'] },
-        { u: 'L\'ultimo pulsante è ancora più in basso.', sig: ['repeat'] },
-        { u: 'DI NUOVO LO STESSO PROBLEMA.', sig: ['repeat', 'emotion'] },
+        { u: 'La terza descrizione è più lunga dello spazio minimo e il suo pulsante scende di nuovo: è lo stesso identico problema che avevamo qualche passaggio fa. Forse bisogna intervenire sulla griglia invece che sulle card: prova ad allineare le card nella griglia.', sig: ['repeat'] },
+        { u: 'L\'ultimo pulsante scende di nuovo, e adesso la terza card è più alta delle altre e sporge sotto la riga. Rendi la riga più uniforme.', sig: ['repeat'] },
+        { u: 'DI NUOVO LO STESSO PROBLEMA. L\'abbiamo già visto, il terzo pulsante scende sempre. Lascia stare le card e sistema la griglia.', sig: ['repeat', 'emotion'] },
       ] },
       { q: 'Allora centro tutto nelle righe della griglia, così si uniforma.',
         d: `<p><b>Cosa è cambiato.</b> In <code>ProductGrid.css</code> la griglia usa <code>align-items: center</code>.</p>`,
         diffs: [[GRID, '+1 −1', ['- align-items: stretch;', '+ align-items: center;']]],
         preview: 'v2' },
       { opts: [
-        { u: 'Ora le card sono di nuovo irregolari, e i pulsanti ancora non sono allineati.', sig: ['repeat'] },
-        { u: 'Non allineati. Card irregolari.', sig: ['repeat'] },
-        { u: 'CONTINUIAMO A GIRARE IN TONDO.', sig: ['repeat', 'emotion'] },
+        { u: 'Adesso le card sono di nuovo di altezze diverse e i pulsanti sono sfalsati come prima. Almeno l\'aspetto dovrebbe essere uniforme: rendi le spaziature interne uguali in tutte le card, così si vede meno la differenza.', sig: ['repeat'] },
+        { u: 'Le card sono di nuovo di altezze diverse, e tra testo e pulsante c\'è una distanza diversa in ogni card. Almeno quella distanza dovrebbe essere uguale.', sig: ['repeat'] },
+        { u: 'CONTINUIAMO A GIRARE IN TONDO. Card storte, pulsanti sfalsati, distanze tutte diverse.', sig: ['repeat', 'emotion'] },
       ] },
     ],
 

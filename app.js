@@ -45,14 +45,16 @@ const App = (() => {
   const $ = id => document.getElementById(id);
   let FAST = false, PRESENT = false;   /* presentation mode: jump to a state instantly, no test scaffolding */
   const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
-  const BAND = s => s === 0 ? 'empty' : s < 30 ? 'blue' : s < 50 ? 'amber' : 'red';
+  /* bands after the tests (19 Dec): Medium from 20, High from 50, so a calm user reaches Medium at the 2nd repeat and High at the 3rd */
+  const BAND = s => s === 0 ? 'empty' : s < 20 ? 'blue' : s < 50 ? 'amber' : 'red';
+  const RANK = { empty:0, blue:1, amber:2, red:3, off:0 };
   const FILL = s => s === 0 ? 0 : Math.min(94, 14 + s * 0.85);
 
   let sc, S;
 
   function fresh() {
-    return { queue: sc.script.slice(), pick:null, extended:false, score:0, repeats:0, emotions:0, positives:0, extraFacts:[],
-      note:null, tracking:true, panel:false, about:true, badge:false, bubble:false, dismissedAt:null,
+    return { queue: sc.script.slice(), pick:null, extended:false, score:0, sent:0, repeats:0, streak:0, emotions:0, positives:0, extraFacts:[],
+      note:null, tracking:true, panel:false, about:false, badge:false, bubble:false, dismissedAt:null,
       understood: sc.understood, restarted:false, tab:0, own:'', run:0, busy:false, log:[] };
   }
 
@@ -77,7 +79,7 @@ const App = (() => {
      Steps, run instantly in order:
        0 1 2    pick that reply and send it (a turn without replies is sent as written)
        d0 d1 d2 put that reply in the message box without sending it
-       panel close x (dismiss bubble) t0 t1 t2 (panel tab) go (start again) reset pause about
+       panel close x (dismiss bubble) t0 t1 t2 (panel tab) edit (copy the alternative into "Write your own") go (start again) reset pause about
        more (open the last agent details) img (open the last preview large) task (show the task window) up (scroll to top)
      own=… fills "Write your own". */
   async function play(steps) {
@@ -91,6 +93,7 @@ const App = (() => {
       else if (st === 'panel') openPanel();
       else if (st === 'close') closePanel();
       else if (st === 'x') $('bubbleX').click();
+      else if (st === 'edit') { if ($('pEdit')) $('pEdit').click(); }
       else if (st === 'go') await $('pGo').onclick();
       else if (st === 'reset') await doReset();
       else if (st === 'pause') await doPause();
@@ -145,6 +148,7 @@ const App = (() => {
     $('taskBtn').onclick = () => openTask(true);
     $('task').addEventListener('click', e => { if (e.target.id === 'task' && S.started) closeTask(); });
     $('ind').onclick = () => S.panel ? closePanel() : openPanel('indicator');
+    $('ind').addEventListener('animationend', e => { if (e.target === $('ind')) $('ind').classList.remove('nudge'); });
     $('bubbleOpen').onclick = () => openPanel('bubble');
     $('bubbleX').onclick = () => { S.bubble = false; S.dismissedAt = S.score; log('bubble dismissed'); render(); };
     $('send').onclick = send;
@@ -192,13 +196,14 @@ const App = (() => {
   function fit() { const t = $('input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
   function scrollDown() { const s = $('scroll'); s.scrollTop = s.scrollHeight; }
 
-  /* Level 0: quick explanation first; details and code changes on demand */
+  /* Level 0: quick explanation first; details and code changes on demand.
+     The preview comes after "Details and changes" (20 Dec), so the button sits right under the text it belongs to. */
   function agentHTML(it) {
     let h = `<p class="quick">${it.q}</p>`;
-    if (it.preview) h += H.preview(it.preview);
     if (it.result) h += H.result(it.result);
     const diffs = (it.diffs || []).map(([f, st, l]) => H.diff(f, st, l)).join('');
     if (it.d || diffs) h += `<button class="more" type="button" aria-expanded="false">${diffs ? t('detailsChanges') : t('details')} ${CHEV}</button><div class="detail" hidden>${it.d || ''}${diffs ? `<div class="sub">${t('changes')}</div>${diffs}` : ''}</div>`;
+    if (it.preview) h += H.preview(it.preview);
     return h;
   }
 
@@ -213,7 +218,7 @@ const App = (() => {
   /* opening exchange, already sent and answered: sets the context, not scored */
   function intro() {
     for (const it of sc.intro || []) {
-      if (it.u != null) addHTML('mu', esc(it.u));
+      if (it.u != null) addHTML('mu', esc(it.u) + (it.attach ? `<div class="shot">${it.attach}</div>` : ''));   /* the opening message can carry the screenshot, so the problem is visible from the start */
       else wireMore(addHTML('ma', agentHTML(it)));
     }
   }
@@ -256,6 +261,9 @@ const App = (() => {
     S.busy = false;
     const next = S.queue[0];
     S.pick = null;
+    /* the three replies come in a new random order at each turn (20 Dec), so "Option 1" is not always the calmest.
+       Presentation mode keeps the written order, so screenshots are repeatable. */
+    S.order = next && next.opts ? shuffle(next.opts.map((o, i) => i)) : null;
     $('input').value = next && !next.opts ? next.u : '';
     fit();
     $('input').placeholder = !next ? (PRESENT ? t('phMessage') : t('phEnd')) : next.opts && !PRESENT ? t('phPick') : t('phMessage');
@@ -269,13 +277,19 @@ const App = (() => {
     if (!isUser(next) || S.busy || S.panel) return;
     if (next.opts && S.pick == null) return;
     const said = next.opts ? next.opts[S.pick] : next;
-    if (next.opts) log(`picked reply ${S.pick + 1}`);
-    S.queue.shift(); S.pick = null;
+    if (next.opts) log(`picked reply ${S.pick + 1} (shown as option ${S.order.indexOf(S.pick) + 1})`);
+    S.queue.shift(); S.pick = null; S.sent++;
     addHTML('mu', esc(said.u) + (next.attach ? `<div class="shot">${next.attach}</div>` : ''));
     $('input').value = ''; $('attach').hidden = true; fit();
     if (next.facts) S.extraFacts = next.facts;
     score(said.sig || []);
     return advance();
+  }
+
+  function shuffle(a) {
+    if (FAST) return a;
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
   }
 
   function isUser(t) { return !!t && (t.u != null || !!t.opts); }
@@ -287,24 +301,41 @@ const App = (() => {
     if (!S.busy && S.queue[0] && S.queue[0].q != null) return advance();
   }
 
-  /* ----- scoring (D23) ----- */
+  /* ----- scoring (D23, weights changed after the tests on 19 Dec) -----
+     repeat: the first report is normal (+0), then +10 × n, counted since the last reset or restart
+     (S.repeats keeps the whole count for the facts). Emotion +25. Second positive in a row −10. */
   function score(sig) {
     if (!S.tracking) return;
     const before = S.score; let d = 0;
     for (const s of sig) {
-      if (s === 'repeat') { S.repeats++; const add = S.repeats < 2 ? 0 : 5 * S.repeats; d += add; log(`repeat #${S.repeats} +${add}`); }
+      if (s === 'repeat') { S.repeats++; S.streak++; const add = S.streak < 2 ? 0 : 10 * S.streak; d += add; log(`repeat #${S.repeats} (since reset ${S.streak}) +${add}`); }
       if (s === 'emotion') { S.emotions++; d += 25; log('emotion +25'); }
     }
     if (sig.includes('positive')) { S.positives++; if (S.positives >= 2) { d -= 10; log('positive streak −10'); } else log('positive (no change)'); }
     else S.positives = 0;
     S.score = Math.max(0, S.score + d);
     log(`score ${before} → ${S.score}`);
-    if (BAND(S.score) !== 'red') { S.badge = false; S.bubble = false; }
-    else if (before < 50 || (S.dismissedAt != null && S.score >= S.dismissedAt + 20)) {
-      S.badge = true; S.dismissedAt = null;
-      if (!S.panel) { if (FAST) { S.bubble = true; log('bubble shown'); } else setTimeout(() => { S.bubble = true; log('bubble shown'); render(); }, 700); }
+    const was = BAND(before), now = BAND(S.score);
+    /* Medium: "!" in amber and one pulse. High: "!" in red, one pulse, then the bubble. Below Medium: nothing. */
+    if (RANK[now] < 2) { S.badge = false; S.bubble = false; }
+    else if (RANK[now] > RANK[was]) {
+      S.badge = true; nudge(); log(`badge shown (${now === 'red' ? 'high' : 'medium'})`);
+      if (now === 'red') showBubble();
     }
+    else if (now === 'red' && S.dismissedAt != null && S.score >= S.dismissedAt + 20) { S.badge = true; showBubble(); }
     render();
+  }
+  function showBubble() {
+    S.dismissedAt = null;
+    if (S.panel) return;
+    if (FAST) { S.bubble = true; log('bubble shown'); }
+    else setTimeout(() => { if (S.panel || BAND(S.score) !== 'red') return; S.bubble = true; log('bubble shown'); render(); }, 700);
+  }
+  /* one pulse of the indicator (no animation with "reduce motion", see app.css) */
+  function nudge() {
+    if (FAST) return;
+    const ind = $('ind');
+    ind.classList.remove('nudge'); void ind.offsetWidth; ind.classList.add('nudge');
   }
 
   function facts() {
@@ -320,41 +351,46 @@ const App = (() => {
   function openPanel(from) { S.panel = true; S.bubble = false; S.badge = false; log(from ? `panel opened from ${from}` : 'panel opened'); render(); }
   function closePanel() { S.panel = false; log('panel closed'); render(); $('input').focus(); }
 
+  /* After the tests (19 Dec): titles say what each section does, with one line of explanation under them.
+     The alternatives are always there until a restart (no longer tied to the score or removed by Reset), and "Edit" copies one into "Write your own". */
   function renderPanel() {
     const band = S.tracking ? BAND(S.score) : 'off';
+    const col = band === 'off' ? 'empty' : band, colText = band === 'red' ? 'red-text' : col;
     const f = facts();
-    const altsOn = S.tracking && !S.restarted && S.score >= 30 && sc.alternatives;
-    const tabs = altsOn ? sc.alternatives.map((a, i) => a.label).concat(t('writeOwn')) : null;
-    if (!altsOn) S.tab = 0;
-    const onOwn = !altsOn || S.tab === tabs.length - 1;
-    const chip = `<span class="chip" style="--c:var(--${band === 'off' ? 'empty' : band})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${band === 'off' ? 'empty' : band})"></span></span>${t('loopRisk')}: <span style="color:var(--${band === 'red' ? 'red-text' : band === 'off' ? 'empty' : band})">${t('words')[band]}</span></span>`;
+    const alts = S.sent && !S.restarted && sc.alternatives ? sc.alternatives : null;   /* from the first message on, until a restart */
+    const tabs = alts ? alts.map(a => a.label).concat(t('writeOwn')) : null;
+    if (!tabs) S.tab = 0;
+    const onOwn = !tabs || S.tab === tabs.length - 1;
+    const chip = `<span class="chip" style="--c:var(--${col})"><span class="liquid"><span class="fill" style="height:${FILL(S.score)}%;background:var(--${col})"></span></span>${t('loopRisk')}: <span style="color:var(--${colText})">${t('words')[band]}</span></span>`;
     $('panel').innerHTML = `
       <section class="psec" aria-label="${t('understoodH')}">
       <div class="ph">
-        <div class="sec">${t('understoodH')}</div>
+        <div class="sec t-understood">${t('understoodH')}</div>
         <button class="px" id="pX" type="button" aria-label="${t('closePanel')}">×</button>
       </div>
+      <div class="expl">${S.restarted ? t('understoodExplDone') : t('understoodExpl')}</div>
       <div class="box">${S.understood}</div>
       </section>
       <section class="psec" aria-label="${t('goingH')}">
-      <div class="sec">${t('goingH')}</div>
+      <div class="sec" style="color:var(--${colText})">${t('goingH')}</div>
+      <div class="expl">${t('goingExpl')}</div>
       <div class="box">${!S.tracking ? `<span class="nothing">${t('paused')}</span>`
         : f.length ? `<ul class="sig">${f.map(x => `<li>${x}</li>`).join('')}</ul>` : `<span class="nothing">${t('nothing')}</span>`}</div>
       <div class="state">${chip}</div>
       <div class="btns">
-        <button class="btn" id="pReset" type="button" ${S.tracking && S.score >= 30 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button>
-        <button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button>
+        <div class="btnrow"><button class="btn" id="pReset" type="button" ${S.tracking && S.score > 0 ? '' : `disabled title="${t('nothingToReset')}"`}>${t('reset')}</button><span class="muted">${alts ? t('resetExpl') : t('resetExplNoAlts')}</span></div>
+        <div class="btnrow"><button class="btn stop" id="pStop" type="button">${S.tracking ? t('pause') : t('resume')}</button><span class="muted">${S.tracking ? t('pauseExpl') : t('resumeExpl')}</span></div>
       </div>
       </section>
-      <section class="psec" aria-label="${t('notWantedH')}">
-      <div class="sec">${t('notWantedH')}</div>
+      <section class="psec" aria-label="${t('rewriteH')}">
+      <div class="sec t-rewrite">${t('rewriteH')}</div>
+      <div class="expl">${alts ? t('rewriteExpl') : t('rewriteExplOwn')}</div>
       ${tabs ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" data-i="${i}" aria-selected="${S.tab === i}" type="button">${t}</button>`).join('')}</div>` : ''}
       ${onOwn
         ? `<textarea class="own" id="pOwn" placeholder="${t('ownPh')}">${esc(S.own)}</textarea>
-           <button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button>`
-        : `<div class="alt">${sc.alternatives[S.tab].html}</div>
-           <button class="primary" id="pGo" type="button">${t('goAlt')}</button>`}
-      <div class="muted">${t('keepsCode')}</div>
+           <div class="actions"><button class="primary" id="pGo" type="button" ${S.own.trim() ? '' : 'disabled'}>${t('goOwn')}</button></div>`
+        : `<div class="alt">${alts[S.tab].html}</div>
+           <div class="actions"><button class="secondary" id="pEdit" type="button">${t('edit')}</button><button class="primary" id="pGo" type="button">${t('goAlt')}</button></div>`}
       </section>
       <section class="psec aboutwrap" aria-label="${t('aboutH')}">
         <button class="abouth" id="pInfo" type="button" aria-expanded="${S.about}" aria-controls="pAbout"><span>${t('aboutH')}</span> ${CHEV}</button>
@@ -367,10 +403,18 @@ const App = (() => {
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = +b.dataset.i; renderPanel(); });
     const own = $('pOwn');
     if (own) own.oninput = () => { S.own = own.value; $('pGo').disabled = !S.own.trim(); };
-    $('pGo').onclick = () => onOwn ? restart(S.own.trim(), sc.ownBranch, `own text "${S.own.trim().slice(0, 200)}"`) : restart(sc.alternatives[S.tab].plain, sc.alternatives[S.tab].branch, `alternative ${S.tab + 1}`);
+    if ($('pEdit')) $('pEdit').onclick = () => {
+      S.own = alts[S.tab].plain; S.ownFrom = S.tab + 1; log(`edit alternative ${S.tab + 1}`);
+      S.tab = tabs.length - 1; renderPanel();
+      const o = $('pOwn'); o.focus(); o.setSelectionRange(o.value.length, o.value.length);
+    };
+    $('pGo').onclick = () => onOwn
+      ? restart(S.own.trim(), sc.ownBranch, `own text${S.ownFrom ? ` (from alternative ${S.ownFrom})` : ''} "${S.own.trim().slice(0, 200)}"`)
+      : restart(alts[S.tab].plain, alts[S.tab].branch, `alternative ${S.tab + 1}`);
   }
 
-  function doReset() { Object.assign(S, { score:0, emotions:0, extraFacts:[], note:null, badge:false, bubble:false, dismissedAt:null }); log('reset (repeats kept)'); const r = extend(); render(); return r; }
+  /* "Not a loop: reset": the score and the count since reset go back to zero; the facts keep the whole count, the alternatives stay */
+  function doReset() { Object.assign(S, { score:0, streak:0, emotions:0, extraFacts:[], note:null, badge:false, bubble:false, dismissedAt:null }); log('reset (repeats kept for the facts)'); const r = extend(); render(); return r; }
   function doPause() { S.tracking = !S.tracking; S.badge = false; S.bubble = false; log(S.tracking ? 'tracking on' : 'tracking off'); const r = S.tracking ? null : extend(); render(); return r; }
 
   /* ----- restart (D19) ----- */
@@ -381,7 +425,7 @@ const App = (() => {
     addHTML('divider', t('restartedHere'));
     addHTML('sys', `<h4>${t('confirmedTask')}</h4>${esc(text)}<div class="from">${t('startingFrom')}</div>`);
     S.score = Math.min(S.score, 15);
-    Object.assign(S, { repeats:0, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
+    Object.assign(S, { repeats:0, streak:0, ownFrom:null, emotions:0, positives:0, extraFacts:[], note:t('restartedNote'),
       badge:false, bubble:false, dismissedAt:null, restarted:true, own:'', tab:0,
       understood:`<b>${t('confirmedTask')}:</b> ${esc(text)}`, queue: branch.slice() });
     log(`restart with ${choice} → score ${S.score}`);
@@ -421,10 +465,13 @@ const App = (() => {
     const show = isUser(nx) && nx.opts && !S.busy;
     box.hidden = !show;
     if (!show) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div>` + nx.opts.map((o, i) =>
-      `<button class="ch" type="button" data-i="${i}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${esc(o.u)}</button>`).join('');
+    /* after the tests (20 Dec): the replies are longer, so the box shows only "Option 1, 2, 3" and the message appears in the field */
+    /* data-i is the reply as written in the scenario (1 = calmest, 3 = irritated); the label is its position on screen */
+    const order = S.order || nx.opts.map((o, i) => i);
+    box.innerHTML = `<div class="ch-l">${t('pickLabel')}</div><div class="chrow">` + order.map((i, pos) =>
+      `<button class="ch" type="button" data-i="${i}" data-pos="${pos + 1}" aria-pressed="${S.pick === i}" ${S.panel ? 'disabled' : ''}>${t('option')(pos + 1)}</button>`).join('') + '</div>';
     box.querySelectorAll('.ch').forEach(b => b.onclick = () => {
-      S.pick = +b.dataset.i; $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();
+      S.pick = +b.dataset.i; log(`option ${b.dataset.pos} shown (reply ${S.pick + 1})`); $('input').value = nx.opts[S.pick].u; fit(); render(); $('send').focus();
     });
   }
 

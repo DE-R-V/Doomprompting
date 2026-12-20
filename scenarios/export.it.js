@@ -21,7 +21,7 @@ SCENARIOS.export_it = H => {
   return {
     id: 'export',
     title: 'Esportare in CSV le righe filtrate',
-    how: 'A ogni turno scegli una delle tre risposte sopra il campo di testo e premi <b>Invio</b> per mandarla. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
+    how: 'I tuoi messaggi sono già scritti. A ogni turno, sopra il campo di testo, trovi tre opzioni: <b>Opzione 1</b>, <b>2</b> e <b>3</b>. Dicono la stessa cosa in modi diversi. Cliccane una e il messaggio compare nel campo; puoi provarle tutte prima di scegliere. Poi premi <b>Invio</b> per mandarlo. Tutto il resto dello schermo puoi usarlo come faresti normalmente.',
     taskShort: 'Export CSV scarica tutte le righe che rispettano il filtro, su tutte le pagine.',
     task: `<p>Stai lavorando a una dashboard interna. La sua tabella degli ordini ha dei filtri e mostra <b>25 righe per pagina</b>.</p>
       <p><b>Cosa vuoi ottenere:</b> il pulsante <b>Export CSV</b> deve scaricare tutte le righe che rispettano il filtro attuale, su tutte le pagine, non solo la pagina a schermo.</p>`,
@@ -107,7 +107,7 @@ SCENARIOS.export_it = H => {
       { q: 'Mi scuso, hai perfettamente ragione. Guardo il problema da un\'altra prospettiva…' },
     ],
 
-    /* dopo Reset o Pausa la conversazione non migliora: due giri in più (abbastanza per tornare al rosso) */
+    /* dopo Reset o Pausa la conversazione non migliora: due giri in più, poi i turni senza fine (il rosso torna alla terza ripetizione dopo Azzera) */
     extraLoop: [
       { q: 'Nuova prospettiva: ora l\'export aspetta che la tabella finisca di caricare prima di leggere le righe.',
         d: `<p><b>Cosa è cambiato.</b> In <code>exportCsv.ts</code> le righe vengono lette solo dopo <code>await table.whenIdle()</code>, così nessuna riga ancora in caricamento può sfuggire.</p>`,

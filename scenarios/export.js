@@ -22,7 +22,7 @@ SCENARIOS.export = H => {
   return {
     id: 'export',
     title: 'Export filtered rows to CSV',
-    how: 'At each turn, pick one of the three replies above the message box and press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
+    how: 'Your messages are already written. At each turn, above the message box, there are three options: <b>Option 1</b>, <b>2</b> and <b>3</b>. They say the same thing in different ways. Click one and the message appears in the box; you can try them all before choosing. Then press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
     taskShort: 'Export CSV downloads every row that matches the filter, on all pages.',
     task: `<p>You are working on an internal dashboard. Its orders table has filters and shows <b>25 rows per page</b>.</p>
       <p><b>What you want:</b> the <b>Export CSV</b> button should download every row that matches the current filter, on all pages, not only the page on screen.</p>`,
@@ -108,7 +108,7 @@ SCENARIOS.export = H => {
       { q: 'I apologize, you\'re absolutely right. Let me look at this from another angle…' },
     ],
 
-    /* after Reset or Stop the conversation does not get better: two more loops (enough to reach red again) */
+    /* after Reset or Stop the conversation does not get better: two more loops, then the endless turns (red comes back at the third repeat after Reset) */
     extraLoop: [
       { q: 'New angle: the export now waits for the table to finish loading before it reads the rows.',
         d: `<p><b>What changed.</b> In <code>exportCsv.ts</code> the rows are read only after <code>await table.whenIdle()</code>, so no row still loading can be missed.</p>`,

@@ -22,7 +22,7 @@ SCENARIOS.align = H => {
   return {
     id: 'align',
     title: 'Align product card buttons',
-    how: 'Your messages are already written. At each turn, above the message box, there are three options: <b>Option 1</b>, <b>2</b> and <b>3</b>. They are three different ways to reply: they notice or ask for different things. Click one and the message appears in the box; you can try them all before choosing. Then press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
+    how: 'Your messages are already written. At each turn, above the message box, there are three options: <b>Option 1</b>, <b>2</b> and <b>3</b>. They are three different ways to reply. Click one and the message appears in the box; you can try them all before choosing. Then press <b>Enter</b> to send it. Anything else on the screen you can use as you normally would.',
     taskShort: 'All “Add to cart” buttons at the bottom of their cards, in one row. Full descriptions visible.',
     task: `<p>You are building the product page of a small online shop.</p>
       <p>In the product grid, the <b>“Add to cart” buttons sit at different heights</b>, because the descriptions have different lengths.</p>
